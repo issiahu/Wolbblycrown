@@ -1,10 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Tales of the Wobbly Crown</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14202e">
+  <title>Tales of the Wobbly Crown</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14202e;color:#f1e7c8;font:18px/1.5 Georgia,serif;padding:24px;box-sizing:border-box}
+    main{max-width:620px;border:1px solid #d9a93b;background:#1d2f45;padding:24px;border-radius:8px;box-shadow:0 12px 40px #0005}
+    h1{margin-top:0}button{font:inherit;padding:10px 16px;background:#d9a93b;color:#14202e;border:0;border-radius:4px;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    #status{white-space:pre-wrap}.small{font-size:.9em;color:#d4c8a9}
+  </style>
 </head>
 <body>
-<p>Test upload pending.</p>
+<main>
+  <h1>Tales of the Wobbly Crown</h1>
+  <p id="status" role="status" aria-live="polite">Loading the game…</p>
+  <p id="help" class="small" hidden>If loading doesn’t start, use the button below. You can also open the game files in the repository.</p>
+  <button id="retry" hidden>Load game</button>
+</main>
+<script>
+(async function(){
+  const status=document.getElementById('status'),help=document.getElementById('help'),retry=document.getElementById('retry');
+  const archive='https://raw.githubusercontent.com/issiahu/Wolbblycrown/main/Tales-of-the-Wobbly-Crown-Netlify-Upload%20(1).zip';
+  async function load(){
+    retry.hidden=true;help.hidden=true;status.textContent='Loading the game…';
+    try{
+      const response=await fetch(archive,{cache:'no-store'});
+      if(!response.ok)throw new Error('Could not download the game archive (HTTP '+response.status+').');
+      const bytes=await response.arrayBuffer(),view=new DataView(bytes),u8=new Uint8Array(bytes);
+      let eocd=-1;
+      for(let p=u8.length-22;p>=Math.max(0,u8.length-65557);p--){if(view.getUint32(p,true)===0x06054b50){eocd=p;break}}
+      if(eocd<0)throw new Error('The game archive is not a valid ZIP file.');
+      const count=view.getUint16(eocd+10,true),cdStart=view.getUint32(eocd+16,true);let p=cdStart,entry=null;
+      for(let i=0;i<count;i++){
+        if(view.getUint32(p,true)!==0x02014b50)throw new Error('Could not read the game archive.');
+        const method=view.getUint16(p+10,true),compressed=view.getUint32(p+20,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),local=view.getUint32(p+42,true);
+        const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nameLen));
+        if(name==='wobbly_crown_site/index.html'||name.endsWith('/index.html')){entry={method,compressed,local};if(name==='wobbly_crown_site/index.html')break}
+        p+=46+nameLen+extraLen+commentLen;
+      }
+      if(!entry)throw new Error('Could not find the game page inside the archive.');
+      const nameLen=view.getUint16(entry.local+26,true),extraLen=view.getUint16(entry.local+28,true),start=entry.local+30+nameLen+extraLen,compressedData=u8.slice(start,start+entry.compressed);
+      let html;
+      if(entry.method===0)html=new TextDecoder().decode(compressedData);
+      else if(entry.method===8&&'DecompressionStream'in window){const stream=new Blob([compressedData]).stream().pipeThrough(new DecompressionStream('deflate-raw'));html=await new Response(stream).text()}
+      else throw new Error('This browser cannot unpack the game automatically. Try a current version of Chrome, Firefox, or Edge.');
+      if(!html.includes('<html')||!html.includes('</html>'))throw new Error('The game page in the archive appears incomplete.');
+      document.open();document.write(html);document.close();
+    }catch(error){status.textContent='The game could not load: '+(error&&error.message?error.message:'Unknown error');help.hidden=false;retry.hidden=false;}
+  }
+  retry.addEventListener('click',load);load();
+})();
+</script>
 </body>
 </html>
