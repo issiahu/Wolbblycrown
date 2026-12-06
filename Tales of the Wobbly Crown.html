@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tales of the Wobbly Crown</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@500&family=Almendra:ital@0;1&family=Playfair+Display:wght@600&display=swap">
+<style>
+:root{--bg:#e4e0d3;--pan:#efece1;--ink:#1f2330;--mut:#5d6070;--ln:#c4bfae;--ac:#6b1f3a;--gd:#9a7b2f;--ok:#2f6a3f;--bd:#a02a3c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151a;--pan:#1c1f26;--ink:#e6e1d1;--mut:#9a9aa6;--ln:#33363f;--ac:#d28aa6;--gd:#d6b560;--ok:#8cc49a;--bd:#ec8a96;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13151a;--pan:#1c1f26;--ink:#e6e1d1;--mut:#9a9aa6;--ln:#33363f;--ac:#d28aa6;--gd:#d6b560;--ok:#8cc49a;--bd:#ec8a96;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 'IM Fell English',Georgia,serif}
+.w{max-width:700px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:34px;margin:.3em 0 0}h2{font-size:26px;margin:.4em 0}h3{font-size:21px;margin:.1em 0 .3em}
+.pan{background:var(--pan);border:1px solid var(--ln);border-left:4px solid var(--gd);border-radius:3px;padding:12px 14px;margin:12px 0}
+.led{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px}
+.st{font-size:15px;color:var(--mut)}.st b{display:block;font-size:22px;font-weight:400;color:var(--ink)}
+.bar{height:4px;background:var(--ln);margin-top:2px}.bar i{display:block;height:100%;background:var(--gd)}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--ac);border-radius:3px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){background:var(--ac);color:var(--bg)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>button{flex:1 1 140px}
+.mut{color:var(--mut)}.up{color:var(--ok)}.dn{color:var(--bd)}
+.lg{font-size:16px;max-height:200px;overflow:auto}.lg div{padding:3px 0;border-bottom:1px dotted var(--ln)}
+.lock{opacity:.55;border-left-color:var(--ln)}
+.fb{position:relative;height:36px;background:var(--ln);margin:14px 0;border:1px solid var(--ac)}.fz{position:absolute;top:0;bottom:0;background:var(--gd);opacity:.6}.mk{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--ink);transform:translateX(-2px)}
+body{transition:background .6s,color .6s}
+body.t-title{--bg:#f6efff;--pan:#fffdf5;--ink:#3b2a5a;--mut:#7a6b95;--ln:#dccdf2;--ac:#c0398f;--gd:#e8a33a;font-family:Almendra,'IM Fell English',Georgia,serif}
+body.t-royal{--bg:#14202e;--pan:#1d2f45;--ink:#f1e7c8;--mut:#9fb2c6;--ln:#2f4866;--ac:#e6c14d;--gd:#d9a93b;--ok:#7ed39a;--bd:#ff8a7a;font-family:Cinzel,'IM Fell English',Georgia,serif}
+body.t-peas{--bg:#1c1a18;--pan:#252220;--ink:#b5ad9f;--mut:#7a7266;--ln:#37322c;--ac:#8b8071;--gd:#5f574b;--ok:#7d8f6a;--bd:#a35a4f}
+body.t-cas{--bg:#0f2a1c;--pan:#153a26;--ink:#f4ecd8;--mut:#9cc4a8;--ln:#24563b;--ac:#ff4a5c;--gd:#ffd24a;--ok:#7dffb0;--bd:#ff6b7a;font-family:'Playfair Display',Georgia,serif}
+body.t-cas .pan{box-shadow:0 0 14px #ffd24a30}
+body.t-smith{--bg:#241a14;--pan:#33241b;--ink:#f0d9c0;--mut:#b49a82;--ln:#4a3526;--ac:#ff7a2a;--gd:#ffb347;--ok:#9fd67a;--bd:#ff7a6a}
+body.t-adv{--bg:#1a2418;--pan:#233221;--ink:#e3ead2;--mut:#98ab88;--ln:#34492f;--ac:#9ac36a;--gd:#d8b657;--ok:#9ae69a;--bd:#ff8a7a}
+body.t-dun{--bg:#12141a;--pan:#1a1d26;--ink:#cfd3e0;--mut:#7f8699;--ln:#2a2f3d;--ac:#8fa0d6;--gd:#7388c4;--ok:#8fd6a8;--bd:#ff8a8a}
+body.t-ass{--bg:#0d0d12;--pan:#16161e;--ink:#d9d9e0;--mut:#7a7a88;--ln:#26262f;--ac:#d1304c;--gd:#8f2236;--ok:#7fbf95;--bd:#ff6b7f}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const KEY='realm-ledger-v2',GOAL=80,WINREP=25,TX=['None','Light','Heavy','Crushing'],GD=['None','Few','Many','Garrison'],LEVY=[0,1,2,4];
+const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],cap=s=>s[0].toUpperCase()+s.slice(1),shuf=a=>a.slice().sort(()=>Math.random()-.5);
+const wp=a=>{let r=Math.random()*a.reduce((s,x)=>s+x[1],0);for(const[k,v]of a){if((r-=v)<0)return k}return a[0][0]};
+const fresh=()=>({w:{day:1,tr:60,fo:60,un:30,tax:1,gd:1,lk:0,st:0,q:[],log:[]},k:null,p:null,s:null,g:null,h:null,a:null,x:null,leg:[],best:{k:0,p:0,s:0,g:0,h:0,a:0,x:0},v:'home'});
+let S,rc=0,fg=null;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+S.leg=S.leg||[];S.h=S.h||null;S.a=S.a||null;S.x=S.x||null;S.best={h:0,a:0,x:0,...S.best};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const L=(t,x)=>{S.w.log.unshift({d:S.w.day,t,x});S.w.log.length=Math.min(S.w.log.length,50)};
+function tick(){const w=S.w;w.day++;w.tr+=[0,2,4,7][w.tax];w.fo-=2;if(w.day%6==0)w.fo+=R(8,18);w.fo=cl(w.fo);
+w.un=cl(w.un+(w.fo<25?2:0)+(w.tax>2?1:0)+(Math.random()<.3?1:0)-(w.gd>1?1:0)-(w.fo>60&&Math.random()<.5?1:0),0,99)}
+const D=[['tr','Treasury'],['fo','Food'],['un','Unrest'],['tax','Taxes'],['gd','Guards'],['lk','Fortune'],['st','Steel']];
+function ap(fx){const w=S.w,b={...w};for(const[s]of D)if(fx[s])w[s]+=fx[s];w.tax=cl(w.tax,0,3);w.gd=cl(w.gd,0,3);w.fo=cl(w.fo);w.un=cl(w.un);w.lk=cl(w.lk,-3,4);w.st=cl(w.st,-3,4);
+return D.filter(([s])=>w[s]!=b[s]).map(([s,n])=>({n,s,v:w[s]-b[s]}))}
+/* Winning or losing as anyone changes the world for everyone else. */
+const OUT={
+k:[['Misrule leaves the realm in chaos. Taxes climb and fortunes sour.',{un:15,tax:1,lk:-1,st:-1},'badblade'],['A golden age blooms across the realm.',{un:-20,tr:30,lk:1}]],
+p:[['A starved body at the gate stirs the poor to anger.',{un:5,fo:-5},'starved'],['A rags-to-riches tale lifts every beggar’s hope.',{un:-8,fo:10,lk:1},'merchant']],
+s:[['A blade shattered in battle. Guards lose faith in local steel.',{st:-1,gd:-1},'badblade'],['A master smith arms the garrison.',{st:1,gd:1,tr:10},'armory']],
+g:[['Unpaid gambling debts spill into the streets.',{tr:-10,un:6,lk:-1},'debt'],['The Duke’s bank is broken and fortune spreads.',{tr:-20,lk:2,un:-5},'toast']],
+h:[['A heir’s ruin shames the court.',{un:8,tr:-10,tax:1},'scandal'],['A wise young monarch is crowned.',{un:-12,tr:20,lk:1},'crowned']],
+a:[['Another adventurer falls, and the dungeon keeps its secrets.',{un:1}],['A new legend inspires the whole realm.',{lk:1,un:-8,tr:10},'legend']],
+x:[['A hooded assassin hangs and the palace doubles its guard.',{gd:1,un:3,tr:-5},'plot'],['A usurper seizes the crown.',{un:15,tr:-10,tax:1},'usurper']]};
+function fin(s,won){const[t,fx,c]=OUT[s][won?1:0],w=S.w;bump(won?1:-1);setTimeout(()=>sfx(won?'win':'lose'),350);ap(fx);w.tr=Math.max(0,w.tr);if(c)w.q.push(c);L('⚑',t)}
+
+/* ROYALTY: 100 decisions, from hand-written cards and a generator */
+const WHO=['the fishers’ guild','farmers of the east march','a visiting bishop','the royal tailors','the border lords','miners from the hills','a travelling troupe','the city watch','widows of the war','scholars of the abbey','the brewers’ guild','a foreign envoy'];
+const ISS=[['beg for grain after a flood','Send grain',{fo:-10,un:-8},'Send prayers',{un:8}],['demand a larger share of the tax','Grant it',{tr:-12,un:-8},'Refuse',{un:9}],['accuse a rival of smuggling','Punish the rival',{tr:10,un:5},'Dismiss the claim',{un:-3,tr:-3}],['ask for new walls','Fund the walls',{tr:-18,gd:1},'Deny them',{un:5}],['offer a bribe for a favour','Take the coin',{tr:20,un:6},'Refuse it',{un:-4}],['warn of wolves near the villages','Hire hunters',{tr:-10,un:-5},'Do nothing',{fo:-8,un:5}],['request a holiday','Grant it',{tr:-8,un:-10},'Deny it',{un:6,tr:4}],['propose a trade pact','Sign it',{tr:15,fo:-6},'Decline',{un:-2}],['complain about brutal guards','Rein in the guards',{gd:-1,un:-8},'Back the guards',{un:7}],['ask for shelter from the cold','Open the halls',{fo:-8,un:-9},'Close the gates',{un:9}],['want a tournament held','Host it',{tr:-14,un:-10},'Skip it',{un:4}],['seek a pardon for a thief','Pardon',{un:-5,tr:-3},'Hang them',{un:6,tr:2}],['report a rich silver vein','Fund the mine',{tr:-12,fo:-4},'Tax the find',{tr:14,un:8}],['beg for tools to rebuild after a fire','Pay for tools',{tr:-14,un:-9},'Offer sympathy',{un:6}]];
+const C=[
+{id:'harvest',t:'The Harvest Fails',x:'Blight has struck the eastern fields. The granary keeper awaits your word.',a:['Open the granaries',{fo:20,tr:-15,un:-5},'opened the granaries to the hungry'],b:['Hold the stores',{un:12,tr:5},'kept the granaries locked']},
+{id:'taxup',t:'The Treasurer Pleads',x:'“The coffers run thin, Majesty. A heavier levy would fill them.”',ok:()=>S.w.tax<3,a:['Raise taxes',{tax:1,tr:15,un:10},'raised the tax levy'],b:['Refuse',{un:-4,tr:-5},'refused a tax hike']},
+{id:'taxdn',t:'Petitioners at the Gate',x:'A crowd of farmers begs for lighter taxes.',ok:()=>S.w.tax>0,a:['Lower taxes',{tax:-1,tr:-10,un:-10},'lowered the tax levy'],b:['Turn them away',{un:7},'turned petitioners away']},
+{id:'bandit',t:'Bandits on the King’s Road',x:'Merchants report ambushes. The captain asks for more men.',ok:()=>S.w.gd<3,a:['Hire more guards',{gd:1,tr:-14},'doubled the road patrols'],b:['Ignore it',{fo:-10,un:5},'ignored the bandits']},
+{id:'gamble',t:'The Court Gambler',x:'A silver-tongued gambler offers double or nothing on 20 gold.',a:['Take the wager',()=>Math.random()<.5+S.w.lk*.05?{tr:20,m:'won a wager against the court gambler'}:{tr:-20,m:'lost a wager to the court gambler'}],b:['Decline',{un:-1},'declined the gambler']},
+{id:'fever',t:'Fever in the Docks',x:'Physicians urge you to quarantine the docks.',a:['Quarantine',{un:8,fo:-6,tr:-5},'quarantined the docks'],b:['Pray and wait',()=>Math.random()<.4+S.w.lk*.05?{un:-6,m:'prayed, and the fever passed'}:{un:15,fo:-8,m:'prayed, but the fever spread'}]},
+{id:'dukes',t:'Dukes at Dagger’s Point',x:'Two dukes feud over a border mill.',a:['Side with the richer duke',{tr:20,un:8},'sided with the richer duke'],b:['Mediate',{tr:-5,un:-6},'mediated between the dukes']},
+{id:'starved',inj:1,t:'A Beggar Starved at the Gate',x:'Word of it has spread through the lower wards.',a:['Hand out bread',{fo:-8,tr:-5,un:-8},'handed out bread at the gate'],b:['Remove the body quietly',{un:8},'had the body quietly removed']},
+{id:'merchant',inj:1,t:'A Merchant of Humble Birth',x:'A once-penniless trader offers the crown a loan.',a:['Accept the loan',{tr:40,un:3},'accepted a commoner’s loan'],b:['Refuse the commoner',{un:-2},'refused a commoner’s loan']},
+{id:'jewel',inj:1,t:'A Crown Jewel Surfaces',x:'A guttersnipe sold a royal jewel to a pawnbroker.',a:['Hunt the thief',{gd:1,tr:-8,un:6},'sent guards to hunt a thief'],b:['Buy it back quietly',{tr:-12,un:-3},'bought the jewel back quietly']},
+{id:'returned',inj:1,t:'An Honest Beggar',x:'A ragged child returned a royal jewel to the guards.',a:['Reward them',{tr:-10,un:-8},'rewarded an honest beggar'],b:['Give a stern nod',{un:-2},'gave the beggar a stern nod']},
+{id:'badblade',inj:1,t:'The Blade That Broke',x:'A soldier’s sword shattered mid-fight. The armorer blames cheap ore.',a:['Fund better smiths',{tr:-15,st:1},'funded better smiths'],b:['Flog the armorer',{un:6,gd:-1},'flogged the armorer']},
+{id:'armory',inj:1,t:'A Master Smith’s Gift',x:'A master smith offers a rack of masterwork arms to the crown.',a:['Arm the garrison',{gd:1,un:-5},'armed the garrison'],b:['Sell the arms abroad',{tr:25,un:3},'sold the arms abroad']},
+{id:'debt',inj:1,t:'The Debt Collectors',x:'A ruined gambler’s creditors are rioting outside the taverns.',a:['Pay the debts',{tr:-18,un:-8},'paid a gambler’s debts'],b:['Send the guards',{un:9,gd:1},'sent the guards against the creditors']},
+{id:'toast',inj:1,t:'The Duke’s Bank Is Broken',x:'The whole city is drinking to the gambler who beat the Duke.',a:['Join the revelry',{tr:-10,un:-12},'joined the revelry'],b:['Tax the winnings',{tr:20,un:8},'taxed the gambler’s winnings']},
+{id:'scandal',inj:1,t:'A Scandal at Court',x:'A disgraced heir’s ruin is the talk of every tavern.',a:['Hush it up',{tr:-12,un:3},'hushed up a royal scandal'],b:['Hold a public trial',{un:-4,tr:-4},'held a public trial']},
+{id:'crowned',inj:1,t:'A Young Monarch’s First Decree',x:'A newly crowned heir asks which way the realm should lean.',a:['Back tax reform',{tax:-1,un:-10,tr:-8},'backed tax reform'],b:['Back a fuller treasury',{tr:25,un:5},'backed a fuller treasury']},
+{id:'legend',inj:1,t:'A Legend Returns',x:'Pilgrims crowd the gates to touch the sword of a fallen hero.',a:['Open a relic hall',{tr:15,un:-8},'opened a hall for the relic'],b:['Knight the hero’s kin',{tr:-10,un:-10,gd:1},'knighted a hero’s kin']},
+{id:'plot',inj:1,t:'An Assassin Hanged',x:'The guards caught a hooded man with a vial of poison in the east wing.',a:['Double the guards',{gd:1,tr:-10,un:2},'doubled the palace guard'],b:['Dismiss it as a rumor',{un:-3,gd:-1},'dismissed the assassination rumor']},
+{id:'usurper',inj:1,t:'The Usurper’s Edict',x:'The old ruler died in the night, and a hooded stranger now holds the keys.',a:['Pledge loyalty',{un:-6,tr:-5},'pledged loyalty to the usurper'],b:['Resist',{un:10,gd:1},'resisted the usurper']}];
+const DEC=[['Raise taxes',{tax:1,un:4},()=>S.w.tax<3],['Lower taxes',{tax:-1,un:-5},()=>S.w.tax>0],['Hire guards',{gd:1,tr:-10},()=>S.w.gd<3],['Dismiss guards',{gd:-1,tr:4},()=>S.w.gd>0],['Hold a feast',{tr:-12,un:-9,fo:-4},()=>S.w.tr>=12],['Audit the books',()=>({tr:R(4,12),un:2}),()=>1]];
+function gen(){const w=pick(WHO),[i,la,fa,lb,fb]=pick(ISS),sc=.7+Math.random()*.6,f=o=>{const r={};for(const k in o)r[k]=k=='tax'||k=='gd'?o[k]:Math.round(o[k]*sc);return r};
+return{t:cap(w),x:`${cap(w)} ${i}.`,a:[la,f(fa),`answered ${w}: ${la.toLowerCase()}`],b:[lb,f(fb),`answered ${w}: ${lb.toLowerCase()}`]}}
+const card=()=>typeof S.k.card=='string'?C.find(c=>c.id==S.k.card):S.k.card;
+function draw(){const k=S.k;let id=S.w.q.shift();k.card=id||(Math.random()<.4?pick(C.filter(c=>!c.inj&&c.id!==k.lc&&(!c.ok||c.ok()))).id:gen());k.lc=typeof k.card=='string'?k.card:null}
+const newK=()=>{S.k={name:pick(['King Aldric','Queen Maren','King Osric','Queen Isolde']),alive:1,days:0,out:null,lc:null};draw()};
+function endK(why){const k=S.k,w=S.w;k.alive=0;k.why=why;S.best.k=Math.max(S.best.k,k.days);L('👑',`${k.name}’s reign ended: ${why}.`);w.un=40;w.tr=Math.max(w.tr,30);fin('k',0)}
+const dead=()=>{const w=S.w;if(w.un>=100)return endK('overthrown by a furious mob'),1;if(w.tr<0)return endK('bankrupt, and the army deserted'),1};
+function choose(i){const k=S.k,o=card()[i?'b':'a'],fx=typeof o[1]=='function'?o[1]():o[1],m=fx.m||o[2];
+k.out={m:`You ${m}.`,d:ap(fx)};L('👑',`${k.name} ${m}.`);k.days++;
+if(dead())return;if(k.days>=100){k.alive=0;k.won=1;S.best.k=100;L('👑',`${k.name}’s dynasty is secure.`);fin('k',1)}else{tick();draw()}}
+function dec(i){const d=DEC[i],fx=typeof d[1]=='function'?d[1]():d[1];S.k.out={m:`You ordered: ${d[0].toLowerCase()}.`,d:ap(fx)};if(!dead())tick()}
+
+/* PEASANT */
+const IT={j:[['Bent nail',1],['Cracked bowl',2],['Rag bundle',1],['Bone comb',3],['Tin button',2]],t:[['Pewter spoon',7],['Glass bead',6],['Dented locket',11],['Brass key',9]],r:[['Silver ring',28],['Gem-set buckle',36]],x:[['Crown jewel with a royal crest',40]]};
+const LOC={bins:['Search the alley bins',.03,[['n',.25],['f',.2],['j',.25],['t',.17],['r',.06],['x',.02]]],mkt:['Steal from market stalls',.14,[['n',.2],['c',.4],['t',.2],['f',.15],['r',.04],['x',.01]]],nob:['Rummage the noble quarter',.1,[['n',.2],['j',.1],['t',.3],['r',.25],['x',.1],['f',.05]]]};
+const newP=()=>{S.p={name:pick(['Wat','Mab','Tom','Hild','Jory','Ysolt']),alive:1,coin:3,hu:30,hp:100,inv:[],days:0,out:'You wake in the straw with three coins and an empty belly.'}};
+const mult=()=>1.25-S.w.tax*.15+S.w.st*.03,jw=()=>S.p.inv.findIndex(i=>i.j),eatc=()=>2+(S.w.fo<30?3:0)+(S.w.tax>1?1:0);
+function pday(n){const p=S.p,lv=LEVY[S.w.tax];p.days++;
+if(p.coin>=lv)p.coin-=lv;else{p.hp-=8;n+=' You couldn’t pay the levy and were beaten.'}
+p.hu+=18;if(p.hu>=100){p.hp-=25;n+=' Hunger gnaws at you.'}p.hu=cl(p.hu);p.hp=cl(p.hp);tick();p.out=n;
+if(p.hp<=0){p.alive=0;p.why=p.hu>=100?'hunger':'a beating';S.best.p=Math.max(S.best.p,p.days);L('🧺',`${p.name} died of ${p.why}.`);fin('p',0)}
+else if(p.coin>=GOAL){p.alive=0;p.won=1;S.best.p=Math.max(S.best.p,p.days);L('🧺',`${p.name} rose from rags to riches.`);fin('p',1)}}
+const PA={
+search(l){const p=S.p,w=S.w,f=w.fo/100,[,cr,ws]=LOC[l];
+ if(Math.random()<cr+w.gd*.07){p.hp-=12;const x=p.inv.length?p.inv.splice(R(0,p.inv.length-1),1)[0].n:'';return pday('A guard caught you and beat you'+(x?`. You lost your ${x.toLowerCase()}.`:'.'))}
+ const t=wp(ws.map(([k,v])=>[k,k=='n'?Math.max(.05,v+(1-f)*.2-w.lk*.03):k=='f'?v*(.4+f):k=='r'||k=='x'?v+w.lk*.01:v]));let n;
+ if(t=='n')n='Nothing but rot.';else if(t=='f'){p.hu=cl(p.hu-15);n='A half-eaten crust. It will do.'}else if(t=='c'){const c=R(2,7);p.coin+=c;n=`You lifted a purse: +${c} coin.`}
+ else{const[nm,v]=pick(IT[t]);p.inv.push({n:nm,v,j:t=='x'?1:0});n=`You found a ${nm.toLowerCase()} (worth about ${v}).`}pday(n)},
+beg(){const g=Math.round(R(0,4)*(1-S.w.un/150));S.p.coin+=g;pday(g?`Spare coin: +${g}.`:'Nobody spared a coin.')},
+work(){const g=R(1,3)+(S.w.un<40?1:0)+(S.w.fo>50?1:0);S.p.coin+=g;pday(`You hauled barrels all day: +${g} coin.`)},
+rest(){S.p.hp=cl(S.p.hp+15);pday('You slept in a doorway and healed a little.')},
+eat(){const p=S.p,c=eatc();if(p.coin<c)return;p.coin-=c;p.hu=cl(p.hu-35);p.hp=cl(p.hp+8);p.out=`You ate a meal for ${c} coin.`},
+sell(){const p=S.p,w=S.w,j=jw()>=0,t=Math.round(p.inv.reduce((s,i)=>s+i.v,0)*mult());if(p.inv.some(i=>i.ld)){w.pd=1;L('🧺','Someone pawned a gambler’s loaded dice.')}p.coin+=t;w.tr+=Math.round(t*w.tax*.1);p.inv=[];p.out=`You sold everything for ${t} coin.`;if(j){w.q.push('jewel');L('🧺','A crown jewel turned up at a pawnbroker’s.')}},
+ret(){const p=S.p,i=jw();if(i<0)return;p.inv.splice(i,1);p.coin+=25;S.w.q.push('returned');L('🧺',`${p.name} returned a royal jewel to the guards.`);p.out='The guards gave you 25 coin and a suspicious look.'}};
+
+/* superseded smith v1 (disabled):
+const IT2={d:{n:'dagger',o:1,b:14},s:{n:'sword',o:2,b:30},m:{n:'mail shirt',o:3,b:52}},ore=()=>cl(5-S.w.st,2,8),upc=()=>25+15*S.s.fl,val=i=>Math.round(IT2[i.t].b*(.3+i.q/100)*mult());
+const mkOrder=()=>{const t=pick(['d','s','m']);const mq=R(30,80);S.s.order={who:pick(['the city watch','a farmer','a travelling knight','the royal armory','a nervous merchant']),t,mq,pay:Math.round(IT2[t].b*(1.3+mq/100))}};
+const newS=()=>{S.s={name:pick(['Brannoc','Edda','Gwyn','Harald']),alive:1,coin:20,ore:3,rep:0,fl:0,stock:[],days:0,out:'The forge is cold. Light it and swing.'};mkOrder()};
+function sday(n){const s=S.s,r=LEVY[S.w.tax]+2;s.days++;if(s.coin>=r)s.coin-=r;else{s.coin=0;s.rep--;n+=' Rent unpaid. Your name suffers.'}mkOrder();tick();s.out=n;
+if(s.rep<=-3){s.alive=0;S.best.s=Math.max(S.best.s,s.days);L('🔨',`${s.name}’s forge was seized.`);fin('s',0)}
+else if(s.rep>=WINREP){s.alive=0;s.won=1;S.best.s=Math.max(S.best.s,s.days);L('🔨',`${s.name} became a master smith.`);fin('s',1)}}
+function nextStrike(){fg.c=R(25,75);fg.hw=Math.max(6,13-S.s.fl*1.5+S.w.lk*.8);fg.sp=2.2+fg.i*.9;fg.t0=performance.now();lp()}
+function lp(){if(!fg)return;fg.pos=50+50*Math.sin((performance.now()-fg.t0)/1000*fg.sp);const m=document.getElementById('mk');if(m)m.style.left=fg.pos+'%';fg.raf=requestAnimationFrame(lp)}
+function strike(){if(!fg)return;const d=Math.abs(fg.pos-fg.c);fg.sc.push(Math.round(d<=fg.hw?100-d/fg.hw*35:cl(65-(d-fg.hw)*4)));
+if(fg.i<2){fg.i++;nextStrike()}else{const s=S.s,q=Math.round(fg.sc.reduce((a,b)=>a+b)/3),t=fg.it;cancelAnimationFrame(fg.raf);fg=null;s.ore-=IT2[t].o;s.stock.push({t,q});
+sday(`You forged a ${q>=90?'masterwork':q>=70?'fine':q>=45?'serviceable':'flawed'} ${IT2[t].n} (quality ${q}).`)}save();render()}
+const SA={forge(t){if(S.s.ore<IT2[t].o)return;fg={it:t,sc:[],i:0};nextStrike()},strike,
+buy(){const s=S.s,c=ore()*2;if(s.coin<c)return;s.coin-=c;s.ore+=2;s.out=`Bought 2 ore for ${c} coin.`},
+up(){const s=S.s;if(s.coin<upc()||s.fl>=5)return;s.coin-=upc();s.fl++;s.out='A better bellows widens your sweet spot.'},
+wait(){sday('You swept the shop and waited for customers.')},
+deliver(){const s=S.s,o=s.order;let b=-1;s.stock.forEach((i,x)=>{if(i.t==o.t&&i.q>=o.mq&&(b<0||i.q<s.stock[b].q))b=x});if(b<0)return;const q=s.stock.splice(b,1)[0].q,r=q>=90?2:1;s.coin+=o.pay;s.rep+=r;s.out=`Delivered! +${o.pay} coin, +${r} reputation.`;mkOrder()},
+sell(i){const s=S.s,it=s.stock[i];if(!it)return;s.coin+=val(it);s.out=`Sold a ${IT2[it.t].n} for ${val(it)} coin.`;s.stock.splice(i,1)}};
+
+*/
+/* BLACKSMITH v2: forge all day, shelf the goods, customers return for what they asked for */
+const IT2={d:{n:'dagger',o:1,b:14},s:{n:'sword',o:2,b:30},m:{n:'mail shirt',o:3,b:52},h:{n:'helm',o:1,b:20}},ore=()=>cl(5-S.w.st,2,8),upc=()=>25+15*S.s.fl,val=i=>Math.round(IT2[i.t].b*(.3+i.q/100)*mult()),sq=()=>S.w.sq||45,price=i=>Math.round(IT2[i.t].b*(.6+i.q/100)*(1+S.w.st*.03)),qn=q=>q>=90?'Masterwork':q>=70?'Fine':q>=45?'Serviceable':'Flawed';
+const mkCust=n=>Array.from({length:n},()=>({who:pick(['a farmer','the city watch','a travelling knight','a nervous merchant','a young squire','the royal armory']),t:wp([['d',.22],['s',.3],['m',.28],['h',.2]]),mq:R(25,75),days:0}));
+const newS=()=>{S.s={name:pick(['Brannoc','Edda','Gwyn','Harald']),alive:1,coin:20,ore:3,rep:0,fl:0,stock:[],shelf:[],wants:mkCust(3),hrs:4,days:0,sold:0,out:'Customers are already asking after wares. Forge for them, put the goods on the shelf, then close up for the night.'}};
+function morning(){const s=S.s,list=s.wants.concat(mkCust(R(2,4)));let n=0,e=0,l=0;s.wants=[];
+list.forEach(c=>{let b=-1;s.shelf.forEach((i,x)=>{if(i.t==c.t&&i.q>=c.mq&&(b<0||i.q<s.shelf[b].q))b=x});
+if(b>=0){const it=s.shelf.splice(b,1)[0],p=price(it);s.coin+=p;e+=p;n++;s.rep+=it.q>=90?2:1}else if(!c.days){c.days=1;s.wants.push(c)}else{s.rep--;l++}});
+s.sold+=n;return `Morning: ${n} sold for ${e} coin. ${s.wants.length} unmet customers will return tomorrow.${l?` ${l} gave up on you (−${l} reputation).`:''}`}
+function sclose(){const s=S.s,r=LEVY[S.w.tax]+2;let n='';s.days++;if(s.coin>=r)s.coin-=r;else{s.coin=0;s.rep--;n='Rent unpaid. Your name suffers. '}tick();n+=morning();s.hrs=4;s.out=n;
+if(s.rep<=-3){s.alive=0;S.best.s=Math.max(S.best.s,s.days);L('🔨',`${s.name}’s forge was seized.`);fin('s',0)}else if(s.rep>=WINREP){s.alive=0;s.won=1;S.best.s=Math.max(S.best.s,s.days);L('🔨',`${s.name} became a master smith.`);fin('s',1)}}
+function nextStrike(){fg.c=R(25,75);fg.hw=Math.max(6,13-S.s.fl*1.5+S.w.lk*.8);fg.sp=2.2+fg.i*.9;fg.t0=performance.now();lp()}
+function lp(){if(!fg)return;fg.pos=50+50*Math.sin((performance.now()-fg.t0)/1000*fg.sp);const m=document.getElementById('mk');if(m)m.style.left=fg.pos+'%';fg.raf=requestAnimationFrame(lp)}
+function strike(){if(!fg)return;const d=Math.abs(fg.pos-fg.c);fg.sc.push(Math.round(d<=fg.hw?100-d/fg.hw*35:cl(65-(d-fg.hw)*4)));
+if(fg.i<2){fg.i++;nextStrike()}else{const s=S.s,q=Math.round(fg.sc.reduce((a,b)=>a+b)/3),t=fg.it;cancelAnimationFrame(fg.raf);fg=null;s.ore-=IT2[t].o;s.hrs--;s.stock.push({t,q});S.w.sq=Math.round(sq()*.8+q*.2);
+s.out=`You forged a ${qn(q).toLowerCase()} ${IT2[t].n} (quality ${q}).${s.hrs<1?' The workday is over. Set up the shop and close.':''}`}save();render()}
+const SA={forge(t){const s=S.s;if(s.hrs<1||s.ore<IT2[t].o)return;fg={it:t,sc:[],i:0};nextStrike()},strike,
+buy(){const s=S.s,c=ore()*2;if(s.coin<c)return;s.coin-=c;s.ore+=2;s.out=`Bought 2 ore for ${c} coin.`},
+up(){const s=S.s;if(s.coin<upc()||s.fl>=5)return;s.coin-=upc();s.fl++;s.out='A better bellows widens your sweet spot.'},
+shelf(i){const s=S.s;if(s.stock[i])s.shelf.push(s.stock.splice(+i,1)[0])},unshelf(i){const s=S.s;if(s.shelf[i])s.stock.push(s.shelf.splice(+i,1)[0])},shelfall(){const s=S.s;s.shelf.push(...s.stock);s.stock=[]},
+sell(i){const s=S.s,it=s.stock[i];if(!it)return;s.coin+=val(it);s.out=`Sold a ${IT2[it.t].n} at market for ${val(it)} coin.`;s.stock.splice(+i,1)}};
+function smith(){const s=S.s,r=LEVY[S.w.tax]+2;if(!s.shelf)Object.assign(s,{shelf:[],wants:[],hrs:4,sold:0});
+let h=bk+`<h2>🔨 ${s.name}</h2><div class="pan"><div class="led">${stt('Coin',s.coin)}${stt('Ore',s.ore)}${stt('Reputation',`${s.rep} / ${WINREP}`,s.rep/WINREP*100)}${stt('Hours left',s.hrs)}${stt('Forge level',s.fl)}${stt('Shop quality',sq())}</div><p class="mut">Rent: ${r} a day. Adventurers buy from your shelf too.</p></div>`+out(s.out);
+if(!s.alive)return h+endp(s,'A master smith','The forge is seized','ns','Open a new forge',s.won?'Your name rings across the realm.':'The anvil goes cold.');
+h+=`<div class="pan"><h3>Customers waiting</h3>${s.wants.length?s.wants.map(c=>`<div>${cap(c.who)} wants a ${IT2[c.t].n}, quality ${c.mq}+ <span class="mut">${c.days?'last chance':'returns tomorrow'}</span></div>`).join(''):'<span class="mut">Nobody is waiting. New customers arrive each morning.</span>'}</div>`;
+if(fg)h+=`<div class="pan"><h3>Strike ${fg.i+1} of 3</h3><p class="mut">Press Space or tap Strike when the marker crosses the gold.</p><div class="fb"><div class="fz" style="left:${fg.c-fg.hw}%;width:${fg.hw*2}%"></div><div class="mk" id="mk" style="left:${fg.pos||0}%"></div></div><button data-a="strike">Strike!</button></div>`;
+else h+=`<div class="row">${Object.entries(IT2).map(([t,i])=>`<button data-a="forge:${t}"${s.hrs<1||s.ore<i.o?' disabled':''}>Forge a ${i.n} (${i.o} ore)</button>`).join('')}</div><div class="row"><button data-a="buy"${s.coin<ore()*2?' disabled':''}>Buy 2 ore (${ore()*2})</button><button data-a="up"${s.coin<upc()||s.fl>=5?' disabled':''}>Upgrade the forge (${upc()})</button></div>`;
+return h+`<div class="pan"><h3>Backroom</h3>${s.stock.length?s.stock.map((i,x)=>`<div>${cap(IT2[i.t].n)}, quality ${i.q} <button data-a="shelf:${x}">Put on shelf</button> <button data-a="sell:${x}">Sell to market (${val(i)})</button></div>`).join('')+'<div class="row"><button data-a="shelfall">Shelf everything</button></div>':'<span class="mut">Nothing in the back.</span>'}</div><div class="pan"><h3>Shop shelf, for tomorrow</h3>${s.shelf.length?s.shelf.map((i,x)=>`<div>${cap(IT2[i.t].n)}, quality ${i.q}, ${price(i)} coin <button data-a="unshelf:${x}">Take down</button></div>`).join(''):'<span class="mut">The shelf is empty. Customers will leave unserved.</span>'}</div><button data-a="sclose">Close up for the night</button>`}
+
+/* ASSASSIN: scout, bribe, brew, then strike at the crown */
+const newX=()=>{S.x={name:pick(['Vesper','Corvin','Ilse','Mordain']),alive:1,coin:10,heat:0,intel:0,acc:0,pois:0,dis:0,days:0,out:'A letter arrives with no sender: “The crown is rotten. You know what to do.”'}};
+const tgt=()=>S.k&&S.k.alive?S.k.name:'the crown',bcost=()=>Math.max(3,9-Math.round(S.w.un/12));
+const XM={p:['Poison the royal wine',x=>x.pois>0,x=>25+x.intel*5+x.acc*8+x.pois*10,.3],b:['Blade in the dark',x=>1,x=>20+x.intel*6+x.acc*4+x.dis*6,.35],a:['Stage an accident',x=>1,x=>15+x.intel*7+x.acc*7,.25]};
+const XC=m=>{const x=S.x,w=S.w;return cl(Math.round(XM[m][2](x)-x.heat*XM[m][3]-w.gd*6+w.lk*3),5,90)};
+function xend(win,m){const x=S.x;x.alive=0;x.won=win;x.why=m;x.out=m;S.best.x=Math.max(S.best.x,x.days);
+if(win&&S.k&&S.k.alive){const k=S.k;k.alive=0;k.why='murdered by a hooded stranger';S.best.k=Math.max(S.best.k,k.days);L('👑',`${k.name} was found dead.`)}
+L('🔪',win?`${x.name} took the crown.`:`${x.name} was hanged.`);fin('x',win)}
+function xday(n,h){const x=S.x;x.days++;x.heat=cl(x.heat+h-1,0,100);tick();x.out=n;if(x.heat>=100)xend(0,'You were recognized and dragged to the gallows.')}
+const XA={
+xs(){const x=S.x,h=R(3,8)-x.dis*2+S.w.gd*2,g=R(1,2)+(x.dis?1:0);x.intel=cl(x.intel+g,0,10);xday(`You study guard rotations and servants’ habits. Intel +${g}.`,h)},
+xb(){const x=S.x,c=bcost();if(x.coin<c||x.acc>=5)return;x.coin-=c;x.acc++;xday(`A kitchen hand takes ${c} coin and leaves a door unbarred. Access +1.`,2)},
+xp(){const x=S.x;if(x.coin<5||x.pois>=3)return;x.coin-=5;x.pois++;xday('You brew a tasteless poison from bitter roots.',2)},
+xd(){const x=S.x;if(x.coin<8||x.dis>=3)return;x.coin-=8;x.dis++;xday('A forger sews you a livery that fits too well.',1)},
+xc(){const x=S.x,c=R(15,30),h=R(8,18)-x.dis*3+(Math.random()<.25?25:0);x.coin+=c;ap({un:2});L('🔪','A minor noble was found dead.');xday(`A quiet contract pays ${c} coin. Someone will be missed.`,h)},
+xl(){const x=S.x;if(x.coin<2)return;x.coin-=2;xday('You lie low in a rented attic.',-R(10,18))},
+xk(m){const x=S.x;if(Math.random()*100<XC(m))return xend(1,`You strike. ${tgt()} is dead.`);ap({gd:1});xday('The attempt fails and the palace is alerted. You slip into the crowd.',40)}};
+function assn(){const x=S.x,bc=bcost();let h=bk+`<h2>🔪 ${x.name}</h2><div class="pan"><div class="led">${stt('Heat',x.heat,x.heat)}${stt('Intel',x.intel,x.intel*10)}${stt('Access',x.acc,x.acc*20)}${stt('Poison',x.pois)}${stt('Disguise',x.dis)}${stt('Coin',x.coin)}</div><p class="mut">Target: ${tgt()}. Palace guards: ${GD[S.w.gd]}. At 100 heat you hang.</p></div>`+out(x.out);
+if(!x.alive)return h+endp(x,'The crown is yours','The gallows','nx','Take another contract',x.won?`${x.name} took the throne.`:`${x.name} swung from the gallows at dawn.`);
+h+=`<div class="row"><button data-a="xs">Scout the castle</button><button data-a="xb"${x.coin<bc||x.acc>=5?' disabled':''}>Bribe a servant (${bc})</button><button data-a="xp"${x.coin<5||x.pois>=3?' disabled':''}>Brew poison (5)</button><button data-a="xd"${x.coin<8||x.dis>=3?' disabled':''}>Forge a disguise (8)</button></div><div class="row"><button data-a="xc">Take a quiet contract</button><button data-a="xl"${x.coin<2?' disabled':''}>Lie low (2)</button></div>`;
+return h+`<div class="pan"><h3>Strike at ${tgt()}</h3>${x.intel>=5&&x.acc>=2?'<div class="row">'+Object.keys(XM).map(m=>`<button data-a="xk:${m}"${XM[m][1](x)?'':' disabled'}>${XM[m][0]} (${XC(m)}%)</button>`).join('')+'</div>':'<p class="mut">You need intel 5 and access 2 before you dare.</p>'}</div>`}
+
+/* ADVENTURER SHOP: buys from the smith's real shelf */
+const wstat=i=>i.t=='d'?{pw:1+Math.round(i.q/20)}:i.t=='s'?{pw:2+Math.round(i.q/12)}:i.t=='m'?{mx:4+Math.round(i.q/12)}:{mx:2+Math.round(i.q/25)};
+const shopStock=()=>{const s=S.s;if(s&&s.alive&&s.shelf)return{own:1,list:s.shelf};if(!S.a.sv)S.a.sv=Array.from({length:4},()=>({t:pick(['d','s','m','h']),q:cl(sq()+R(-15,15),10,95)}));return{own:0,list:S.a.sv}};
+function abw(i){const a=S.a,sp=shopStock(),it=sp.list[+i];if(!it)return;const p=price(it),w=wstat(it);if(a.coin<p)return;
+if(w.pw!=null){if(w.pw<=a.pw)return;a.loot.push({n:a.wp,v:5+a.pw});a.wp=`${qn(it.q)} ${IT2[it.t].n}`;a.pw=w.pw}else{a.mx+=w.mx;a.hp+=w.mx}
+a.coin-=p;sp.list.splice(+i,1);if(sp.own)S.s.coin+=p;a.out=`You bought a ${qn(it.q).toLowerCase()} ${IT2[it.t].n} for ${p} coin.`;L('🗡️',`${a.name} bought a ${qn(it.q).toLowerCase()} ${IT2[it.t].n} from the forge.`)}
+function shopV(){const a=S.a,sp=shopStock();let h=`<div class="pan"><h3>The blacksmith’s shop</h3><p class="mut">${sp.own?'Stocked by the smith in the lower town. Better craft means better steel.':'A journeyman’s stock. The finer the realm’s smithing, the better the steel.'}</p>`;
+h+=sp.list.length?sp.list.map((i,x)=>{const w=wstat(i),p=price(i);return `<div>${qn(i.q)} ${IT2[i.t].n} (q${i.q}) <span class="mut">${w.pw!=null?'power '+w.pw:'+'+w.mx+' health'}</span> <button data-a="abw:${x}"${a.coin<p||(w.pw!=null&&w.pw<=a.pw)?' disabled':''}>${p} coin</button></div>`}).join(''):'<span class="mut">The shelves are bare. The smith hasn’t stocked anything yet.</span>';
+return h+`<div class="row"><button data-a="ashop0">Leave the shop</button></div></div>`}
+
+/* GAMBLER v2: three games, loans, collectors, and a corpse with loaded dice */
+const CH=[['rf','Rabbit’s foot','+1 to every dice roll, and luckier draws',15,'c'],['ld','Loaded die','+2 to every dice roll',32,'c'],['lc','Lucky coin','Ties count as wins',20,'c'],['mr','Merchant’s ring','Wins pay 50% more',26,'c'],['gl','Gambler’s glove','Losses cost half',22,'c'],['fx','Fox tooth','Reroll a losing dice roll',30,'c'],['tf','Tome of Fortune','Next dice roll +3',9,'t'],['ts','Tome of Snakes','Opponent −2 next dice roll',9,'t'],['td','Tome of Doubling','Next win pays double',13,'t']];
+const OPP=['a drunken sailor','a dock cheat','a tavern widow','the guard captain','a wool merchant','a bishop’s clerk','a border lord','the court jester','the mint’s mistress'];
+const shopRoll=()=>{S.g.shop=shuf(CH).slice(0,4).map(c=>c[0])};
+const newG=()=>{const o=shuf(OPP).slice(0,5).map((n,i)=>[n,[0,0,1,1,2][i]]);o.push(['Duke Varrow',3]);S.g={name:pick(['Silas','Nell','Corwin','Bess']),alive:1,coin:20,opp:o,i:0,own:[],days:0,loans:[],beat:0,bj:null,out:'You shuffle into the first taproom with 20 coin and a hunch. The loan shark is always glad to help.'};shopRoll()};
+const bet=f=>{f=+f;return f>=1?S.g.coin:Math.max(1,Math.floor(S.g.coin*f))},cd=()=>Math.min(10,R(1,13)),tot=a=>{const t=a.reduce((x,y)=>x+y,0);return a.includes(1)&&t+10<=21?t+10:t};
+function gres(win,st,n,m=1){const g=S.g,has=x=>g.own.includes(x);if(win){const x=Math.round(st*m*(has('mr')?1.5:1)*(has('td')?2:1));g.coin+=x;n+=` You win ${x} coin.`}else{const x=has('gl')?Math.ceil(st/2):st;g.coin-=x;n+=` You lose ${x} coin.`}g.own=g.own.filter(x=>!['tf','ts','td'].includes(x));return n}
+function gday(n){const g=S.g;g.days++;tick();g.out=n;
+if(g.loans.some(l=>l.due<g.days)){g.beat++;if(g.beat>=2){g.alive=0;g.why='street';S.w.cp=S.w.day;S.best.g=Math.max(S.best.g,g.i);L('🎲',`${g.name} was beaten and left to die in the street.`);fin('g',0);g.out=n+' The collectors came a second time. They leave you bleeding in the street.';return}
+g.out=n+` The collectors found you. They took your ${g.coin} coin and every charm and tome you owned.`;g.coin=0;g.own=[];g.bj=null;g.loans.forEach(l=>{if(l.due<g.days)l.due=g.days+4})}
+if(g.coin<=0&&g.loans.length>=4){g.alive=0;g.why='broke';S.best.g=Math.max(S.best.g,g.i);L('🎲',`${g.name} lost everything at the tables.`);fin('g',0)}
+else if(g.i>=6){g.alive=0;g.won=1;S.best.g=6;L('🎲',`${g.name} beat Duke Varrow.`);fin('g',1)}}
+const GA={
+play(f){const g=S.g,w=S.w,has=x=>g.own.includes(x),d=()=>R(1,6)+R(1,6),st=bet(f),[on,ob]=g.opp[g.i],bn=(has('rf')?1:0)+(has('ld')?2:0)+(has('tf')?3:0)+w.lk;
+let me=d()+bn,op=d()+ob-(has('ts')?2:0),n=`🎲 Dice duel against ${on}. You roll ${me}, they roll ${op}.`;if(me<op&&has('fx')){me=d()+bn;n+=` Fox tooth: you reroll to ${me}.`}
+const win=me>op||(me==op&&has('lc'));if(!win&&me==op)n+=' A push. Nobody pays.';else n=gres(win,st,n);if(win)g.i++;gday(n)},
+bj(f){const g=S.g;g.bj={st:bet(f),me:[cd(),cd()],dl:[cd(),cd()]};g.out=`🃏 You bet ${g.bj.st} on twenty-one.`;if(tot(g.bj.me)==21)GA.stand()},
+hit(){const g=S.g,b=g.bj;if(!b)return;b.me.push(cd());if(tot(b.me)>21&&Math.random()<.08*(+g.own.includes('rf')+Math.max(0,S.w.lk)))b.me[b.me.length-1]=cd();
+if(tot(b.me)>21){g.bj=null;gday(gres(0,b.st,`🃏 You bust with ${tot(b.me)}.`))}else g.out=`You draw a card. Your hand is ${tot(b.me)}.`},
+stand(){const g=S.g,b=g.bj;if(!b)return;while(tot(b.dl)<17)b.dl.push(cd());const a=tot(b.me),z=tot(b.dl);g.bj=null;const n=`🃏 You stand on ${a}. The dealer has ${z}.`,win=z>21||a>z||(a==z&&g.own.includes('lc'));
+if(!win&&a==z)gday(n+' A push.');else gday(gres(win,b.st,n,a==21&&b.me.length==2?1.5:1))},
+wheel(c){const g=S.g,st=Math.max(1,Math.floor(g.coin*.2)),sp=()=>{const x=Math.random();return x<.46?'r':x<.92?'b':'g'};let r=sp();if(r!=c&&Math.random()<.04*Math.max(0,S.w.lk))r=sp();
+gday(gres(r==c,st,`🎡 The wheel lands on ${{r:'red',b:'black',g:'gold'}[r]}.`,c=='g'?8:1))},
+loan(){const g=S.g;if(g.loans.length>=4||g.bj)return;g.coin+=20;g.loans.push({owe:28,due:g.days+5});g.out='The loan shark counts out 20 coin. You owe 28 within five days.'},
+rep(i){const g=S.g,l=g.loans[+i];if(!l||g.coin<l.owe)return;g.coin-=l.owe;g.loans.splice(+i,1);g.out=`You paid off a loan of ${l.owe}.`},
+pd(){const g=S.g;if(!S.w.pd||g.coin<=12)return;g.coin-=12;g.own.push('ld');S.w.pd=0;g.out='You buy a pair of loaded dice from the pawnbroker. They still feel warm.';L('🎲',`${g.name} bought a dead gambler’s loaded dice.`)},
+buy(id){const g=S.g,c=CH.find(x=>x[0]==id);if(g.coin<=c[3]||g.own.includes(id))return;g.coin-=c[3];g.own.push(id);g.shop=g.shop.filter(x=>x!=id);g.out=`Bought: ${c[1]}.`},
+restock(){const g=S.g;if(g.coin<=3)return;g.coin-=3;shopRoll();g.out='The peddler dug out new wares.'}};
+function gamb(){const g=S.g,b=g.bj,[on,ob]=g.opp[g.i]||['',0],debt=g.loans.reduce((s,l)=>s+l.owe,0);
+let h=bk+`<h2>🎲 ${g.name}</h2><div class="pan"><div class="led">${stt('Coin',g.coin)}${stt('Opponent',`${Math.min(g.i+1,6)} of 6`)}${stt('Debt',debt)}${stt('Beatings',g.beat)}</div></div>`+out(g.out);
+if(!g.alive)return h+endp(g,'The Duke is beaten','Gone from the tables','ng','Take another seat',g.won?`${g.name} walked out rich.`:g.why=='street'?`${g.name} was beaten and left in the street. Someone may find the dice.`:`${g.name} left the tables with empty pockets.`);
+if(b)return h+`<div class="pan"><h3>Twenty-one, bet ${b.st}</h3><p>Your hand: ${b.me.join(', ')} (${tot(b.me)}). The dealer shows ${b.dl[0]}.</p><div class="row"><button data-a="ghit">Hit</button><button data-a="gstand">Stand</button></div></div>`;
+const bts=a=>[.1,.25,.5,1].map(f=>`<button data-a="${a}:${f}">${f>=1?'All in':'Bet '+f*100+'%'}</button>`).join('');
+return h+`<div class="pan"><h3>Dice duel: ${cap(on)}</h3><p class="mut">Two dice each, highest total wins. Beat all six opponents to win.${on[0]=='D'?' The Duke rolls with a heavy hand.':ob?` They carry a +${ob} edge.`:' They look easy.'}</p><div class="row">${bts('play')}</div></div>
+<div class="pan"><h3>Twenty-one</h3><p class="mut">Get closer to 21 than the dealer without going over. Aces count 1 or 11.</p><div class="row">${bts('gbj')}</div></div>
+<div class="pan"><h3>Fortune wheel</h3><p class="mut">Stakes a fifth of your coin per spin.</p><div class="row"><button data-a="gwheel:r">Red, pays 1 to 1</button><button data-a="gwheel:b">Black, pays 1 to 1</button><button data-a="gwheel:g">Gold, pays 8 to 1</button></div></div>
+<div class="pan"><h3>The loan shark</h3><p class="mut">20 coin now, 28 owed within five days. Miss a deadline and the collectors come: the first time they take everything you carry, the second time they leave you in the street.</p><button data-a="gloan"${g.loans.length>=4?' disabled':''}>Borrow 20</button>${g.loans.map((l,i)=>`<div>Owe ${l.owe}, ${l.due<g.days?'<span class="dn">overdue</span>':'due in '+(l.due-g.days)+' days'} <button data-a="grep:${i}"${g.coin<l.owe?' disabled':''}>Repay</button></div>`).join('')}</div>
+<div class="pan"><h3>The peddler</h3>${S.w.pd?`<div>Loaded dice, pawned <span class="mut">+2 to every dice roll</span> <button data-a="gpd"${g.coin<=12?' disabled':''}>12 coin</button></div>`:''}${g.shop.map(id=>{const c=CH.find(x=>x[0]==id);return `<div>${c[1]} <span class="mut">${c[2]}</span> <button data-a="buy:${id}"${g.coin<=c[3]?' disabled':''}>${c[3]} coin</button></div>`}).join('')}<div class="row"><button data-a="restock"${g.coin<=3?' disabled':''}>Browse new wares (3 coin)</button></div></div><div class="pan"><h3>Your luck</h3>${g.own.map(x=>CH.find(c=>c[0]==x)).map(c=>`<div>${c[1]} <span class="mut">${c[2]}</span></div>`).join('')||'<span class="mut">Nothing yet.</span>'}</div>`}
+/* superseded gambler v1 (disabled):
+const CH=[['rf','Rabbit’s foot','+1 to every roll',15,'c'],['ld','Loaded die','+2 to every roll',32,'c'],['lc','Lucky coin','Ties count as wins',20,'c'],['mr','Merchant’s ring','Wins pay 50% more',26,'c'],['gl','Gambler’s glove','Losses cost half',22,'c'],['fx','Fox tooth','Reroll your roll if you’d lose',30,'c'],['tf','Tome of Fortune','Next roll +3',9,'t'],['ts','Tome of Snakes','Opponent −2 next roll',9,'t'],['td','Tome of Doubling','Next win pays double',13,'t']];
+const OPP=['a drunken sailor','a dock cheat','a tavern widow','the guard captain','a wool merchant','a bishop’s clerk','a border lord','the court jester','the mint’s mistress'];
+const shopRoll=()=>{S.g.shop=shuf(CH).slice(0,4).map(c=>c[0])};
+const newG=()=>{const o=shuf(OPP).slice(0,5).map((n,i)=>[n,[0,0,1,1,2][i]]);o.push(['Duke Varrow',3]);S.g={name:pick(['Silas','Nell','Corwin','Bess']),alive:1,coin:30,opp:o,i:0,own:[],days:0,out:'You shuffle into the first taproom with 30 coin and a hunch.'};shopRoll()};
+function gday(n){const g=S.g;g.days++;tick();g.out=n;if(g.coin<=0){g.coin=0;g.alive=0;S.best.g=Math.max(S.best.g,g.i);L('🎲',`${g.name} lost everything at the tables.`);fin('g',0)}else if(g.i>=6){g.alive=0;g.won=1;S.best.g=6;L('🎲',`${g.name} beat Duke Varrow.`);fin('g',1)}}
+const GA={play(f){f=+f;const g=S.g,w=S.w,has=x=>g.own.includes(x),d=()=>R(1,6)+R(1,6),st=f>=1?g.coin:Math.max(1,Math.floor(g.coin*f)),[on,ob]=g.opp[g.i],bn=(has('rf')?1:0)+(has('ld')?2:0)+(has('tf')?3:0)+w.lk;
+ let me=d()+bn,op=d()+ob-(has('ts')?2:0),n=`🎲 You bet ${st} against ${on}. You roll ${me}, they roll ${op}. `;
+ if(me<op&&has('fx')){me=d()+bn;n+=`Fox tooth: you reroll to ${me}. `}
+ const win=me>op||(me==op&&has('lc')),dbl=has('td');
+ if(win){const x=Math.round(st*(has('mr')?1.5:1)*(dbl?2:1));g.coin+=x;g.i++;n+=`You win ${x} coin.`}else if(me==op)n+='A push. Nobody pays.';else{const x=has('gl')?Math.ceil(st/2):st;g.coin-=x;n+=`You lose ${x} coin.`}
+ g.own=g.own.filter(x=>!['tf','ts','td'].includes(x));gday(n)},
+job(){const c=R(2,6);S.g.coin+=c;gday(`You ran errands for ${c} coin.`)},
+buy(id){const g=S.g,c=CH.find(x=>x[0]==id);if(g.coin<=c[3]||g.own.includes(id))return;g.coin-=c[3];g.own.push(id);g.shop=g.shop.filter(x=>x!=id);g.out=`Bought: ${c[1]}.`},
+restock(){const g=S.g;if(g.coin<=3)return;g.coin-=3;shopRoll();g.out='The peddler dug out new wares.'}};
+
+*/
+/* superseded heir v1 (disabled):
+const SK={sc:'Statecraft',mr:'Martial',di:'Diplomacy',le:'Learning',co:'Compassion'},PUR=[['sc','Study statecraft with the chancellor'],['mr','Train with the guard captain'],['di','Attend court and learn to charm'],['le','Read in the abbey library'],['co','Visit the poor wards']],TR=[['Famine in the provinces','sc','co'],['War on the border','mr','di'],['A plot within the court','di','le']],SUIT=['Duke Aldous','Lady Corisande','Prince Teodor','Lord Marek','Countess Vael','Baron Hollis','Lady Sabine','Count Ismund'];
+const newH=g=>({g,name:pick(g=='prince'?['Edric','Lucan','Torin','Alaric']:['Elowen','Isolde','Seren','Maelis']),alive:1,age:10,ph:'learn',sk:{sc:0,mr:0,di:0,le:0,co:0},su:null,pt:null,cor:0,pn:0,ti:0,wins:0,out:'The court is watching. Choose how you will grow.'});
+const hch=k=>{const h=S.h,w=S.w;return cl(25+h.sk[k]*9+(h.cor?-12:8)+h.pn+cl(Math.round((45-w.un)/5),-6,6)+w.lk*3,10,92)};
+function hpur(k){const h=S.h;if(Math.random()<.15)h.out='A harsh winter and a poor tutor: you learned little this year.';else{const g=R(1,3)+(h.sk.le>=5?1:0);h.sk[k]=cl(h.sk[k]+g,0,10);h.out=`${SK[k]} +${g}.`;if(k=='co')ap({un:-1})}
+h.age++;tick();if(h.age>=18){h.ph='marry';h.su=shuf(SUIT).slice(0,3).map(n=>({n,ch:R(3,10),dw:R(10,40),cor:Math.random()<.35,rv:0,iv:0}));h.out+=' You are of age, and suitors have arrived.'}}
+function hinv(i){const h=S.h,s=h.su[i];if(s.iv)return;s.iv=1;if(Math.random()*100<cl(30+h.sk.di*6+h.sk.le*5,20,95)){s.rv=1;h.out=s.cor?`Your spies found rot: ${s.n} skims and schemes.`:`Your spies found only loyal friends and clean ledgers for ${s.n}.`}else h.out=`Your spies learned nothing certain about ${s.n}.`}
+function hwed(i){const h=S.h,s=h.su[i];h.pt=s;h.cor=s.cor?1:0;h.ph='trial';ap({tr:Math.round(s.dw/2)});h.out=`You wed ${s.n}. The dowry fills the treasury.`;L('🏰',`${h.name} wed ${s.n}.`)}
+function haud(){const h=S.h;if(h.au)return;h.au=1;if(h.cor&&Math.random()*100<cl(30+h.sk.sc*7+h.sk.le*5,20,95)){h.cor=0;h.out=`You exposed ${h.pt.n}’s corruption and sent them into exile.`;ap({un:3})}else if(h.cor)h.out='Your audit found nothing, yet something still feels wrong.';else{h.pn=-4;h.out=`Your audit found nothing, and ${h.pt.n} is hurt by the distrust.`}}
+function htr(i){const h=S.h,t=TR[h.ti],k=t[1+(+i)];let n=`${t[0]}: you relied on ${SK[k].toLowerCase()}. `;if(Math.random()*100<hch(k)){h.wins++;n+='It worked.'}else n+='It failed.';
+if(h.cor){ap({tr:-6});n+=` ${h.pt.n} skimmed the treasury meanwhile.`}h.ti++;tick();h.out=n;
+if(h.ti>=3){h.alive=0;if(h.cor&&Math.random()<.4)h.why='was betrayed by '+h.pt.n;else if(h.wins>=2)h.won=1;else h.why='failed the trials of rule';S.best.h=Math.max(S.best.h,h.wins);if(h.won){L('🏰',`${h.name} was crowned.`);fin('h',1)}else{L('🏰',`${h.name} ${h.why}.`);fin('h',0)}}}
+const pickh=()=>bk+`<h2>🏰 Who will you be?</h2><div class="pan"><p class="mut">You will be schooled, wed, and tested before the crown is yours.</p><div class="row"><button data-a="nh:prince">Live as a prince</button><button data-a="nh:princess">Live as a princess</button></div></div>`;
+function heir(){const h=S.h;let x=bk+`<h2>🏰 ${cap(h.g)} ${h.name}</h2><div class="pan"><div class="led">${stt('Age',h.age)}${Object.keys(SK).map(k=>stt(SK[k],h.sk[k],h.sk[k]*10)).join('')}</div>${h.pt?`<p class="mut">Spouse: ${h.pt.n}</p>`:''}</div>`+out(h.out);
+if(!h.alive)return x+endp(h,'Crowned at last','The line falters','nh0','Begin a new heir',h.won?`${h.name} takes the throne.`:`${h.name} ${h.why}.`);
+if(h.ph=='learn')return x+`<div class="pan"><h3>How will you spend this year?</h3><div class="row">${PUR.map(([k,l])=>`<button data-a="hp:${k}">${l}</button>`).join('')}</div></div>`;
+if(h.ph=='marry')return x+`<div class="pan"><h3>Choose your partner</h3><p class="mut">Some are not what they seem. Investigate each once. Diplomacy and Learning help.</p>${h.su.map((s,i)=>`<div class="pan"><b>${s.n}</b>, charm ${s.ch}, dowry ${s.dw}${s.rv?(s.cor?'<span class="dn"> Corrupt!</span>':'<span class="up"> Seems honest.</span>'):''}<div class="row"><button data-a="hinv:${i}"${s.iv?' disabled':''}>Investigate</button><button data-a="hwed:${i}">Marry</button></div></div>`).join('')}</div>`;
+const t=TR[h.ti];return x+`<div class="pan"><h3>Trial ${h.ti+1} of 3: ${t[0]}</h3><div class="row">${[0,1].map(i=>`<button data-a="htr:${i}">Rely on ${SK[t[1+i]].toLowerCase()} (${hch(t[1+i])}%)</button>`).join('')}</div><button data-a="haud"${h.au?' disabled':''}>Audit your spouse</button></div>`}
+
+*/
+/* PRINCE / PRINCESS v2: home tutors, two academies, a worthy marriage, five trials */
+const SK={sc:'Statecraft',mr:'Martial',di:'Diplomacy',le:'Learning',co:'Compassion'},PUR=[['sc','Study statecraft with the chancellor'],['mr','Train with the guard captain'],['di','Attend court and learn to charm'],['le','Read in the abbey library'],['co','Visit the poor wards']];
+const AC=[['Military Academy','mr','sc','Drill, tactics and siege-craft.'],['Royal College','sc','le','Law, ledgers and the running of a realm.'],['Envoys’ School','di','le','Languages, etiquette and negotiation.'],['Abbey of Letters','le','co','Scripture, medicine and care of the poor.']];
+const TR=[['Famine in the provinces','sc','co'],['War on the border','mr','di'],['A plot within the court','di','le'],['Rebellion in the north','mr','sc'],['The succession crisis','sc','di']];
+const NM={f:['Corisande','Sabine','Vael','Isolde','Maren','Ysolde','Brienne'],m:['Aldous','Teodor','Marek','Hollis','Ismund','Corwin','Leopold']},TT={f:['Princess','Duchess','Countess','Lady','Baroness'],m:['Prince','Duke','Count','Lord','Baron']},HS=['Valmont','Ardent','Kessler','Thorne','Marlowe','Dunmere'],LEAN={prince:['mr','le'],princess:['di','sc']};
+const lb=k=>LEAN[S.h.g].includes(k)?1:0;
+const newH=g=>{const h={g,name:pick(g=='prince'?['Edric','Lucan','Torin','Alaric']:['Elowen','Isolde','Seren','Maelis']),alive:1,age:8,ph:'home',sk:{sc:0,mr:0,di:0,le:0,co:0},ac:[],cur:null,yr:0,al:0,hon:0,su:null,pt:null,cor:0,pn:0,ti:0,wins:0,out:(g=='prince'?'As a prince you lean toward the sword and the book.':'As a princess you lean toward diplomacy and statecraft.')+' Choose how you will grow.'};h.sk[LEAN[g][0]]=2;h.sk[LEAN[g][1]]=1;return h};
+const mkSu=()=>{const f=S.h.g=='prince'?'f':'m';return shuf(NM[f]).slice(0,3).map(n=>({n:`${pick(TT[f])} ${n} of House ${pick(HS)}`,ch:R(3,10),dw:R(10,40),cor:Math.random()<.35,rv:0,iv:0}))};
+const hch=k=>{const h=S.h,w=S.w;return cl(20+h.sk[k]*7+(h.cor?-12:4+Math.round(h.pt.ch/2.5))+h.pn+h.hon*3+h.al*2+cl(Math.round((45-w.un)/5),-6,6)+w.lk*3,10,92)};
+function hpur(k){const h=S.h;if(Math.random()<.12)h.out='A harsh winter and a poor tutor: you learned little this year.';else{const g=R(1,2)+lb(k);h.sk[k]=cl(h.sk[k]+g,0,10);h.out=`${SK[k]} +${g}.`;if(k=='co')ap({un:-1})}h.age++;tick();if(h.age>=12){h.ph='acsel';h.out+=' At twelve you are old enough for the academies.'}}
+function hac(i){const h=S.h;i=+i;h.cur=i;h.ac.push(i);h.yr=0;h.ph='study';h.out=`You enroll at the ${AC[i][0]}.`}
+function hstudy(m){const h=S.h,a=AC[h.cur],k=m=='p'?a[2]:a[1];let n;
+if(m=='c'){if(Math.random()*100<cl(30+h.sk[a[1]]*8+S.w.lk*3,15,90)){h.sk[a[1]]=cl(h.sk[a[1]]+2,0,10);h.al++;n='You won the rival contest. Your skill rose and a classmate became an ally.'}else n='You lost the contest and were humbled. No progress this year.'}
+else{const g=(m=='p'?R(1,2):R(2,3))+lb(k);h.sk[k]=cl(h.sk[k]+g,0,10);n=`${SK[k]} +${g}.`}
+h.age++;h.yr++;tick();
+if(h.yr>=3){const e=h.sk[a[1]]*10+R(0,25)+h.al*3,g=e>=85?2:e>=55?1:0;n+=g==2?` You graduated from the ${a[0]} with honors.`:g?` You graduated from the ${a[0]}.`:` You barely scraped through the ${a[0]}.`;if(g==2){h.hon++;h.sk[a[1]]=cl(h.sk[a[1]]+1,0,10)}L('🏰',`${h.name} left the ${a[0]}${g==2?' with honors':''}.`);
+if(h.ac.length<2)h.ph='acsel';else{h.ph='marry';h.su=mkSu();n+=' Suitors have arrived from the great houses.'}}
+h.out=n}
+function hinv(i){const h=S.h,s=h.su[i];if(s.iv)return;s.iv=1;if(Math.random()*100<cl(30+h.sk.di*6+h.sk.le*5,20,95)){s.rv=1;h.out=s.cor?`Your spies found rot: ${s.n} skims and schemes.`:`Your spies found only loyal friends and clean ledgers for ${s.n}.`}else h.out=`Your spies learned nothing certain about ${s.n}.`}
+function hwed(i){const h=S.h,s=h.su[i];h.pt=s;h.cor=s.cor?1:0;h.ph='trial';ap({tr:Math.round(s.dw/2)});h.out=`You wed ${s.n}. The dowry fills the treasury.`;L('🏰',`${h.name} wed ${s.n}.`)}
+function haud(){const h=S.h;if(h.au)return;h.au=1;if(h.cor&&Math.random()*100<cl(30+h.sk.sc*7+h.sk.le*5,20,95)){h.cor=0;h.out=`You exposed ${h.pt.n}’s corruption and sent them into exile.`;ap({un:3})}else if(h.cor)h.out='Your audit found nothing, yet something still feels wrong.';else{h.pn=-4;h.out=`Your audit found nothing, and ${h.pt.n} is hurt by the distrust.`}}
+function htr(i){const h=S.h,t=TR[h.ti],k=t[1+(+i)];let n=`${t[0]}: you relied on ${SK[k].toLowerCase()}. `;if(Math.random()*100<hch(k)){h.wins++;n+='It worked.'}else n+='It failed.';
+if(h.cor){ap({tr:-6});n+=` ${h.pt.n} skimmed the treasury meanwhile.`}h.ti++;h.age++;tick();h.out=n;
+if(h.ti>=5){h.alive=0;if(h.cor&&Math.random()<.4)h.why='was betrayed by '+h.pt.n;else if(h.wins>=3)h.won=1;else h.why='failed the trials of rule';S.best.h=Math.max(S.best.h,h.wins);if(h.won){L('🏰',`${h.name} was crowned.`);fin('h',1)}else{L('🏰',`${h.name} ${h.why}.`);fin('h',0)}}}
+const pickh=()=>bk+`<h2>🏰 Who will you be?</h2><div class="pan"><p class="mut">Four years of tutors, two academies, a marriage, then five trials. A prince leans toward fighting and learning, and weds a noble lady. A princess leans toward diplomacy and statecraft, and weds a noble lord.</p><div class="row"><button data-a="nh:prince">Live as a prince</button><button data-a="nh:princess">Live as a princess</button></div></div>`;
+function heir(){const h=S.h;if(!h.ac){S.h=null;return pickh()}
+let x=bk+`<h2>🏰 ${cap(h.g)} ${h.name}</h2><div class="pan"><div class="led">${stt('Age',h.age)}${Object.keys(SK).map(k=>stt(SK[k]+(LEAN[h.g].includes(k)?' ★':''),h.sk[k],h.sk[k]*10)).join('')}</div><p class="mut">Honors: ${h.hon}. Allies: ${h.al}.${h.pt?` Spouse: ${h.pt.n}.`:''}</p></div>`+out(h.out);
+if(!h.alive)return x+endp(h,'Crowned at last','The line falters','nh0','Begin a new heir',h.won?`${h.name} takes the throne.`:`${h.name} ${h.why}.`);
+if(h.ph=='home')return x+`<div class="pan"><h3>How will you spend this year?</h3><div class="row">${PUR.map(([k,l])=>`<button data-a="hp:${k}">${l}</button>`).join('')}</div></div>`;
+if(h.ph=='acsel')return x+`<div class="pan"><h3>Choose an academy (term ${h.ac.length+1} of 2)</h3>${AC.map((a,i)=>h.ac.includes(i)?'':`<div class="pan"><b>${a[0]}</b> <span class="mut">${a[3]} Core: ${SK[a[1]]}, also ${SK[a[2]]}.</span><div class="row"><button data-a="hac:${i}">Enroll</button></div></div>`).join('')}</div>`;
+if(h.ph=='study'){const a=AC[h.cur];return x+`<div class="pan"><h3>${a[0]}, year ${h.yr+1} of 3</h3><div class="row"><button data-a="hst:s">Study ${SK[a[1]].toLowerCase()}</button><button data-a="hst:p">Practice ${SK[a[2]].toLowerCase()}</button><button data-a="hst:c">Challenge a rival</button></div></div>`}
+if(h.ph=='marry')return x+`<div class="pan"><h3>Choose your partner</h3><p class="mut">Some are not what they seem. Investigate each once. Diplomacy and Learning help.</p>${h.su.map((s,i)=>`<div class="pan"><b>${s.n}</b>, charm ${s.ch}, dowry ${s.dw}${s.rv?(s.cor?'<span class="dn"> Corrupt!</span>':'<span class="up"> Seems honest.</span>'):''}<div class="row"><button data-a="hinv:${i}"${s.iv?' disabled':''}>Investigate</button><button data-a="hwed:${i}">Marry</button></div></div>`).join('')}</div>`;
+const t=TR[h.ti];return x+`<div class="pan"><h3>Trial ${h.ti+1} of 5: ${t[0]}</h3><div class="row">${[0,1].map(i=>`<button data-a="htr:${i}">Rely on ${SK[t[1+i]].toLowerCase()} (${hch(t[1+i])}%)</button>`).join('')}</div><button data-a="haud"${h.au?' disabled':''}>Audit your spouse</button></div>`}
+
+/* ADVENTURER: delve, loot artifacts, leave weapons that become legends */
+const MON=['giant rats','a goblin','a skeleton','a ghoul','a cave troll','a wraith','a minotaur','a drake','a lich','a pit demon'],ARTI=['Cracked reliquary','Gilded chalice','Runed bracelet','Moon-silver mirror','Crown shard','Dwarven rune-tablet','Saint’s knucklebone','Star-glass orb'],WPN=['Notched axe','Hunting spear','Knight’s mace','Elven blade','Bone cleaver','Storm-forged sword'];
+const apw=()=>S.a.pw+Math.max(0,S.w.st);
+const newA=i=>{const r=i>=0?S.leg.splice(i,1)[0]:null;S.a={name:pick(['Rowan','Kestrel','Brom','Ysmay','Dagny','Fenn']),alive:1,hp:30,mx:30,wp:r?r.n:'Rusty sword',pw:r?r.pw:3,d:0,top:0,loot:[],coin:5,pot:1,mon:null,out:r?`You take up ${r.n}, wielded by heroes before you.`:'You shoulder a rusty sword and eye the dungeon stairs.'}};
+function adie(){const a=S.a,D=a.top,lg=D>=5;a.alive=0;a.mon=null;a.won=D>=8?1:0;let n=a.wp;if(lg&&!/ of /.test(n))n+=' of '+a.name;S.leg.push({n,pw:a.pw+(lg?3:1),d:D,lg,hero:D>=8});if(S.leg.length>10)S.leg.shift();S.best.a=Math.max(S.best.a,D);
+L('🗡️',`${a.name} ${a.vic?'slew the dragon':'fell on floor '+D}. ${n} stays behind${lg?', now a legendary blade':''}.`);fin('a',D>=8)}
+function aenc(){const a=S.a,d=a.d,r=Math.random();
+if(d%5==0){const hp=20+d*7;a.mon={n:d==10?'the Dragon':'a floor guardian',hp,mh:hp,at:3+d,v:20+d*8,b:1};a.out=`${cap(a.mon.n)} blocks the way!`;return}
+if(r<.5){const hp=6+d*4+R(0,d*2);a.mon={n:MON[cl(d-1+R(-1,0),0,9)],hp,mh:hp,at:2+d,v:3+d*4};a.out=`You meet ${a.mon.n}.`}
+else if(r<.72){const x=Math.random();if(x<.35){const v=10+d*5+R(0,8),n=pick(ARTI);a.loot.push({n,v});a.out=`You found an artifact: ${n} (worth ${v}).`}else if(x<.5){const pw=2+d+R(0,2),n=pick(WPN);if(pw>a.pw){a.loot.push({n:a.wp,v:5+a.pw});a.wp=n;a.pw=pw;a.out=`You found ${n} and took it up (power ${pw}).`}else{a.loot.push({n,v:4+pw});a.out=`You found ${n}, too weak to wield, and pocketed it to sell.`}}else{const c=R(2,6)+d*2;a.coin+=c;a.out=`You found a purse: +${c} coin.`}}
+else if(r<.82){const t=R(2,4+d);a.hp-=t;a.out=`A trap springs: −${t} health.`}
+else if(r<.9){const x=Math.random();if(x<.4){a.hp=Math.min(a.mx,a.hp+Math.round(a.mx*.4));a.out='A shrine mends your wounds.'}else if(x<.8){a.pw++;a.out='A shrine blesses your blade (+1 power).'}else{a.hp-=5;a.out='A cursed shrine drains you: −5 health.'}}
+else{a.hp=Math.min(a.mx,a.hp+Math.round(a.mx*.25));a.out='You find a quiet alcove and rest a little.'}
+if(a.hp<=0)adie()}
+function afight(){const a=S.a,m=a.mon,w=S.w;if(!m)return;const dm=R(1,3)+apw()+(Math.random()<.1+w.lk*.03?apw():0);m.hp-=dm;let n=`You hit ${m.n} for ${dm}.`;
+if(m.hp<=0){a.loot.push({n:`Trophy of ${m.n}`,v:m.v});a.mon=null;n+=` It falls. You take its trophy (worth ${m.v}).`;if(m.b&&a.d==10){a.out=n;a.vic=1;return adie()}}else{const t=R(0,m.at);a.hp-=t;n+=` It strikes back for ${t}.`}
+a.out=n;if(a.hp<=0)adie()}
+function aflee(){const a=S.a,m=a.mon;if(!m)return;if(Math.random()<.5+S.w.lk*.05-(m.b?0.3:0)){a.mon=null;a.out='You slip away.'}else{const t=R(1,m.at);a.hp-=t;a.out=`You couldn’t escape. It hits you for ${t}.`;if(a.hp<=0)adie()}}
+function adown(){const a=S.a;if(a.mon)return;a.d++;a.top=Math.max(a.top,a.d);tick();aenc()}
+function aexp(){const a=S.a;if(a.mon||!a.d)return;tick();aenc()}
+function aret(){const a=S.a;if(a.mon)return;a.d=0;a.out='You climb back to the surface, bruised and breathing.'}
+function asell(){const a=S.a,t=a.loot.reduce((s,i)=>s+i.v,0),n=a.loot.filter(i=>ARTI.includes(i.n)).length;a.coin+=t;S.w.tr+=Math.round(t*.1);a.loot=[];a.out=`You sold your haul for ${t} coin. The crown takes its tithe.`;if(n)L('🗡️',`${a.name} brought ${n} artifact${n>1?'s':''} to town.`)}
+function abuy(k){const a=S.a;if(k=='pot'&&a.coin>=8){a.coin-=8;a.pot++}else if(k=='arm'&&a.coin>=25){a.coin-=25;a.mx+=8;a.hp+=8}}
+function arest(){const a=S.a;if(a.coin<2)return;a.coin-=2;a.hp=a.mx;tick();a.out='A night at the inn mends you.'}
+function apot(){const a=S.a;if(a.pot<1||a.hp>=a.mx)return;a.pot--;a.hp=Math.min(a.mx,a.hp+Math.round(a.mx*.6));a.out='You drink a potion.'}
+const picka=()=>bk+`<h2>🗡️ Choose your weapon</h2><div class="pan"><p class="mut">Fallen heroes leave their blades behind. The deeper they fell, the stronger the legend.</p><div class="row"><button data-a="na:-1">Rusty sword (power 3)</button></div>${S.leg.map((r,i)=>`<div>${r.lg?'⭐ ':''}${r.n} <span class="mut">power ${r.pw}, floor ${r.d}${r.hero?', a legend':''}</span> <button data-a="na:${i}">Take it</button></div>`).join('')}</div>`;
+function adv(){const a=S.a,m=a.mon;let h=bk+`<h2>🗡️ ${a.name}</h2><div class="pan"><div class="led">${stt('Health',`${a.hp} / ${a.mx}`,a.hp/a.mx*100)}${stt('Power',apw())}${stt('Floor',a.d||'Town')}${stt('Coin',a.coin)}${stt('Potions',a.pot)}</div><p class="mut">Wielding ${a.wp}. Deepest floor: ${a.top}. Loot on you: ${a.loot.reduce((s,i)=>s+i.v,0)} coin.</p></div>`+out(a.out);
+if(!a.alive)return h+endp(a,'A legend is born','Another name on the stone','na0','Take up arms again',(a.vic?`${a.name} slew the dragon and walked out a legend.`:`${a.name} fell on floor ${a.top}.`)+' Their weapon stays behind.');
+const pt=`<button data-a="apot"${a.pot&&a.hp<a.mx?'':' disabled'}>Drink potion</button>`;
+if(m)return h+`<div class="pan"><h3>${cap(m.n)}</h3><div class="bar"><i style="width:${m.hp/m.mh*100}%"></i></div><p class="mut">${m.hp} health left</p></div><div class="row"><button data-a="aatk">Attack</button>${pt}<button data-a="aflee">Flee</button></div>`;
+if(a.sh)return h+shopV();
+if(!a.d)return h+`<div class="row"><button data-a="adown">Enter the dungeon</button><button data-a="ashop">Visit the blacksmith</button><button data-a="asell"${a.loot.length?'':' disabled'}>Sell loot</button><button data-a="abuy:pot"${a.coin<8?' disabled':''}>Buy potion (8)</button><button data-a="abuy:arm"${a.coin<25?' disabled':''}>Buy armor, +8 health (25)</button><button data-a="arest"${a.coin<2?' disabled':''}>Rest at the inn (2)</button></div>`;
+return h+`<div class="row"><button data-a="aexp">Explore this floor</button><button data-a="adown">Descend deeper</button>${pt}<button data-a="aret">Retreat to town</button></div>`}
+
+/* VIEWS */
+const stt=(l,v,b)=>`<div class="st">${l}<b>${v}</b>${b==null?'':`<div class="bar"><i style="width:${cl(b)}%"></i></div>`}</div>`;
+const led=()=>{const w=S.w;return `<div class="pan led">${stt('Day',w.day)}${stt('Treasury',w.tr+' gold')}${stt('Food',w.fo,w.fo)}${stt('Unrest',w.un,w.un)}${stt('Taxes',TX[w.tax])}${stt('Guards',GD[w.gd])}${stt('Fortune',(w.lk>0?'+':'')+w.lk)}${stt('Steel',(w.st>0?'+':'')+w.st)}</div>`};
+const bk='<button data-a="home">Back to the realm</button>',dl=a=>a.map(x=>`<span class="${'tr fo'.includes(x.s)?x.v>0?'up':'dn':x.s=='un'?x.v<0?'up':'dn':'mut'}">${x.n} ${x.v>0?'+':'−'}${Math.abs(x.v)}</span>`).join(', ');
+const out=o=>o?`<div class="pan"><i>${o}</i></div>`:'',rank=c=>c<10?'Rags':c<25?'Scraper':c<50?'Peddler':c<GOAL?'Tradesman':'Riches';
+const endp=(x,t1,t2,a,l,m)=>`<div class="pan"><h3>${x.won?t1:t2}</h3><p>${m} The world keeps turning, changed by how it ended.</p><button data-a="${a}">${l}</button></div>`;
+function home(){const crd=(i,t,d,s,a,x,b)=>`<div class="pan"><h3>${i} ${t}</h3><p class="mut">${d}</p><p>${s}</p><button data-a="${a}">${x&&x.alive?'Continue':x?'View the ending':b}</button></div>`,{k,p,s,g,h,a,x,best:b}=S;
+return `<h1>Tales of the Wobbly Crown</h1><p class="mut">Seven lives, one kingdom, and extremely questionable judgment. Win or lose as anyone and the others inherit the result.</p>`+led()+
+crd('👑','Royalty','Rule by decree and by chance. A reign lasts 100 decisions.',k?(k.alive?`${k.name}, decision ${k.days} of 100.`:k.won?'A dynasty secured.':`Fallen: ${k.why}.`):`Best reign: ${b.k} decisions.`,'go:royal',k,'Begin a reign')+
+crd('🧺','Peasant','Scour the city for scraps. Climb from rags to riches.',p?(p.alive?`${p.name}, ${rank(p.coin)}, day ${p.days}.`:p.won?'Rose to riches.':`Died of ${p.why}.`):`Longest life: ${b.p} days.`,'go:peasant',p,'Begin a life')+
+crd('🔨','Blacksmith','Time your hammer strikes. Fill orders. Earn a name.',s?(s.alive?`${s.name}, reputation ${s.rep} of ${WINREP}.`:s.won?'Became a master smith.':'The forge was seized.'):`Longest career: ${b.s} days.`,'go:smith',s,'Light the forge')+
+crd('🎲','Gambler','Beat six opponents. Charms and tomes tilt every roll.',g?(g.alive?`${g.name}, ${g.coin} coin, opponent ${g.i+1} of 6.`:g.won?'Beat the Duke.':'Lost everything.'):`Furthest reached: opponent ${b.g}.`,'go:gamb',g,'Take a seat')+
+crd('🏰','Prince or Princess','Attend two academies, wed a worthy noble, and survive five trials.',h?(h.alive?`${h.name}, age ${h.age}.`:h.won?'Crowned.':`Ruined: ${h.why}.`):`Best: ${b.h} trials won.`,'go:heir',h,'Begin a life')+
+crd('🗡️','Adventurer','Delve for artifacts. Your fallen weapons become legends.',a?(a.alive?`${a.name}, ${a.d?'floor '+a.d:'in town'}, deepest ${a.top}.`:a.won?'Became a legend.':`Fell on floor ${a.top}.`):`Deepest: floor ${b.a}.`,'go:adv',a,'Take up arms')+
+crd('🔪','Assassin','Scout, bribe, poison, and strike at the crown before the gallows find you.',x?(x.alive?`${x.name}, heat ${x.heat}, intel ${x.intel}.`:x.won?'Took the crown.':'Hanged at dawn.'):`Longest: ${b.x} days.`,'go:ass',x,'Take the contract')+
+`${S.leg.length?`<div class="pan"><h3>Hall of Legends</h3>${S.leg.map(r=>`<div>${r.lg?'⭐ ':''}${r.n} <span class="mut">power ${r.pw}, floor ${r.d}${r.hero?', a legend':''}</span></div>`).join('')}</div>`:''}`}
+function royal(){const k=S.k;let h=bk+`<h2>👑 ${k.name}</h2>`;if(k.out)h+=`<div class="pan"><i>${k.out.m}</i><div>${dl(k.out.d)}</div></div>`;
+if(k.alive){const c=card();h+=`<div class="pan"><h3>${c.t}</h3><p>${c.x}</p><div class="row"><button data-a="ca">${c.a[0]}</button><button data-a="cb">${c.b[0]}</button></div><p class="mut">Decision ${k.days+1} of 100</p></div><div class="pan"><h3>Or spend a day on…</h3><div class="row">${DEC.map((d,i)=>`<button data-a="dec:${i}"${d[2]()?'':' disabled'}>${d[0]}</button>`).join('')}</div></div>`}
+else h+=endp(k,'The dynasty endures','The reign is over','nk','Crown a new ruler',k.won?'One hundred decisions and the realm still stands.':`You were ${k.why}.`);return h}
+function peas(){const p=S.p,w=S.w,c=eatc(),j=jw()>=0,tot=Math.round(p.inv.reduce((s,i)=>s+i.v,0)*mult());
+let h=bk+`<h2>🧺 ${p.name}</h2><div class="pan"><div class="led">${stt('Coin',p.coin,p.coin/GOAL*100)}${stt('Hunger',p.hu,p.hu)}${stt('Health',p.hp,p.hp)}</div><p class="mut">${rank(p.coin)}. Goal: ${GOAL} coin. Daily levy: ${LEVY[w.tax]}. Merchants pay ×${mult().toFixed(2)}.</p></div>`+out(p.out);
+if(p.alive)h+=`<div class="row">${Object.keys(LOC).map(l=>`<button data-a="search:${l}">${LOC[l][0]}</button>`).join('')}<button data-a="beg">Beg</button><button data-a="work">Haul barrels</button><button data-a="rest">Rest</button>${S.w.cp&&S.w.day-S.w.cp<=8?'<button data-a="ploot">Check the body in the alley</button>':''}</div><div class="row"><button data-a="eat"${p.coin<c?' disabled':''}>Eat (${c} coin)</button><button data-a="sell"${p.inv.length?'':' disabled'}>Sell all (${tot} coin)</button>${j?'<button data-a="ret">Return the jewel to the guards</button>':''}</div><div class="pan"><h3>Your sack</h3>${p.inv.length?p.inv.map(i=>`<div>${i.n} <span class="mut">(${i.v})</span></div>`).join(''):'<span class="mut">Empty.</span>'}</div>`;
+else h+=endp(p,'From rags to riches','A short life','np','Start a new life',p.won?`${p.name} made it in ${p.days} days.`:`${p.name} lasted ${p.days} days.`);return h}
+/* disabled old smith and gambler views: function smith(){const s=S.s,o=s.order;let h=bk+`<h2>🔨 ${s.name}</h2><div class="pan"><div class="led">${stt('Coin',s.coin)}${stt('Ore',s.ore)}${stt('Reputation',`${s.rep} / ${WINREP}`,s.rep/WINREP*100)}${stt('Forge level',s.fl)}</div><p class="mut">Rent: ${LEVY[S.w.tax]+2} a day.</p></div>`+out(s.out);
+if(!s.alive)return h+endp(s,'A master smith','The forge is seized','ns','Open a new forge',s.won?'Your name rings across the realm.':'The anvil goes cold.');
+const ok=s.stock.some(i=>i.t==o.t&&i.q>=o.mq);
+h+=`<div class="pan"><h3>Today’s order</h3><p>${cap(o.who)} wants a ${IT2[o.t].n} of quality ${o.mq} or better for ${o.pay} coin.</p><button data-a="deliver"${ok?'':' disabled'}>Deliver</button></div>`;
+if(fg)h+=`<div class="pan"><h3>Strike ${fg.i+1} of 3</h3><p class="mut">Press Space or tap Strike when the marker crosses the gold.</p><div class="fb"><div class="fz" style="left:${fg.c-fg.hw}%;width:${fg.hw*2}%"></div><div class="mk" id="mk" style="left:${fg.pos||0}%"></div></div><button data-a="strike">Strike!</button></div>`;
+else h+=`<div class="row">${Object.entries(IT2).map(([t,i])=>`<button data-a="forge:${t}"${s.ore<i.o?' disabled':''}>Forge a ${i.n} (${i.o} ore)</button>`).join('')}</div><div class="row"><button data-a="buy"${s.coin<ore()*2?' disabled':''}>Buy 2 ore (${ore()*2})</button><button data-a="up"${s.coin<upc()||s.fl>=5?' disabled':''}>Upgrade the forge (${upc()})</button><button data-a="wait">Wait for work</button></div>`;
+return h+`<div class="pan"><h3>Stock</h3>${s.stock.length?s.stock.map((i,x)=>`<div>${cap(IT2[i.t].n)}, quality ${i.q} <button data-a="sell:${x}">Sell (${val(i)})</button></div>`).join(''):'<span class="mut">Nothing on the rack.</span>'}</div>`}
+function gamb(){const g=S.g,[on,ob]=g.opp[g.i]||['',0];let h=bk+`<h2>🎲 ${g.name}</h2><div class="pan"><div class="led">${stt('Coin',g.coin)}${stt('Opponent',`${Math.min(g.i+1,6)} of 6`)}${stt('Roll bonus',(g.own.reduce((a,x)=>a+({rf:1,ld:2,tf:3}[x]||0),0)+S.w.lk))}</div></div>`+out(g.out);
+if(!g.alive)return h+endp(g,'The Duke is beaten','Cleaned out','ng','Take another seat',g.won?`${g.name} walked out rich.`:`${g.name} left the tables with empty pockets.`);
+const mine=g.own.map(x=>CH.find(c=>c[0]==x)).map(c=>`<div>${c[1]} <span class="mut">${c[2]}</span></div>`).join('')||'<span class="mut">Nothing yet.</span>';
+return h+`<div class="pan"><h3>Next: ${cap(on)}</h3><p class="mut">Two dice each. Highest total wins. ${on[0]=='D'?'The Duke rolls with a heavy hand.':ob?`They carry a +${ob} edge.`:'They look easy.'}</p><div class="row"><button data-a="play:.1">Bet 10%</button><button data-a="play:.25">Bet 25%</button><button data-a="play:.5">Bet half</button><button data-a="play:1">All in</button></div><button data-a="job">Run errands for coin</button></div><div class="pan"><h3>The peddler</h3>${g.shop.map(id=>{const c=CH.find(x=>x[0]==id);return `<div>${c[1]} <span class="mut">${c[2]}</span> <button data-a="buy:${id}"${g.coin<=c[3]?' disabled':''}>${c[3]} coin</button></div>`}).join('')||'<span class="mut">Sold out.</span>'}<div class="row"><button data-a="restock"${g.coin<=3?' disabled':''}>Browse new wares (3 coin)</button></div></div><div class="pan"><h3>Your luck</h3>${mine}</div>`}
+*/
+function render(){document.body.className='t-'+theme();const V={royal:()=>S.k&&royal(),peasant:()=>S.p&&peas(),smith:()=>S.s&&smith(),gamb:()=>S.g&&gamb(),heir:()=>S.h?heir():pickh(),adv:()=>S.a?adv():picka(),ass:()=>S.x&&assn()}[S.v],b=V&&V();
+document.getElementById('app').innerHTML=`<div class="row" style="justify-content:flex-end"><button data-a="amus" style="flex:0 0 auto">Music: ${AU.m?'on':'off'}</button><button data-a="asnd" style="flex:0 0 auto">Sound: ${AU.s?'on':'off'}</button></div>`+(b?led()+b:home())+`<h3>Chronicle</h3><div class="pan lg">${S.w.log.length?S.w.log.map(e=>`<div><span class="mut">Day ${e.d}</span> ${e.t} ${e.x}</div>`).join(''):'<span class="mut">Nothing has happened yet.</span>'}</div><button data-a="reset">${rc?'Erase everything?':'Reset the world'}</button>`}
+/* AUDIO: all sound is synthesized with the Web Audio API, no files needed */
+let AC_,mg,sg,mf,AU={m:1,s:1};try{AU={...AU,...JSON.parse(localStorage.getItem('realm-audio'))}}catch(e){}
+const saveAU=()=>{try{localStorage.setItem('realm-audio',JSON.stringify(AU))}catch(e){}};
+function actx(){if(!AC_){try{AC_=new(window.AudioContext||window.webkitAudioContext)();mg=AC_.createGain();sg=AC_.createGain();mf=AC_.createBiquadFilter();mf.type='lowpass';mf.frequency.value=3200;mg.connect(mf);mf.connect(AC_.destination);sg.connect(AC_.destination);mg.gain.value=AU.m?.22:0;sg.gain.value=AU.s?.5:0;setInterval(sched,200)}catch(e){}}if(AC_&&AC_.state=='suspended')AC_.resume();return AC_}
+function tone(f,t,d,ty,v,dest,sl){const a=AC_,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,v,fq,dest){const a=AC_,n=Math.ceil(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(dest);s.start(t)}
+const FX={click:t=>tone(520,t,.05,'square',.04,sg),page:t=>noise(t,.1,.25,2000,sg),step:t=>noise(t,.1,.25,300,sg),card:t=>noise(t,.08,.3,4000,sg),
+coin:t=>{tone(988,t,.08,'square',.06,sg);tone(1319,t+.07,.18,'square',.06,sg)},drop:t=>tone(300,t,.15,'triangle',.12,sg,150),
+hit:t=>{noise(t,.12,.5,1500,sg);tone(150,t,.12,'sawtooth',.1,sg,70)},hurt:t=>{noise(t,.18,.6,500,sg);tone(110,t,.2,'sawtooth',.13,sg,50)},
+clang:t=>{[800,1210,1790].forEach((f,i)=>tone(f,t,.5-i*.1,'square',.04,sg));noise(t,.05,.4,3000,sg)},
+dice:t=>{for(let i=0;i<5;i++)noise(t+i*.06+Math.random()*.02,.05,.35,2500+Math.random()*1500,sg)},wheel:t=>{for(let i=0;i<8;i++)tone(600+i*20,t+i*.07*(1+i*.12),.03,'square',.04,sg)},
+bell:t=>{tone(523,t,1.2,'sine',.15,sg);tone(784,t,1,'sine',.08,sg)},win:t=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.12,.35,'triangle',.14,sg)),lose:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.2,.45,'sawtooth',.07,sg))};
+const sfx=n=>{if(!AU.s||!actx())return;try{FX[n](AC_.currentTime)}catch(e){}};
+let mnext=0,mi=0,mp=7;
+function schedOld(){if(!AC_||!AU.m||AC_.state!='running')return;const dk=S.v=='adv'&&S.a&&S.a.d>0,sc=dk?[0,1,3,5,7,8,10]:[0,2,3,5,7,9,10],bt=dk?.5:.38,rt=dk?73.42:146.83,now=AC_.currentTime;if(mnext<now)mnext=now+.1;
+while(mnext<now+.6){const t=mnext;if(mi%8==0){tone(rt/2,t,bt*7,'sine',.16,mg);tone(rt*.75,t+bt*4,bt*4,'sine',.1,mg)}
+if(Math.random()<(dk?.4:.62)){mp=cl(mp+R(-2,2),0,13);const f=rt*Math.pow(2,(sc[mp%7]+12*Math.floor(mp/7))/12);tone(f,t,bt*2.2,'triangle',.09,mg);if(!dk&&Math.random()<.3)tone(f*2,t,bt,'sine',.03,mg)}
+mi++;mnext+=bt}}
+/* Per-life themes. Original compositions in the spirit of each mood: stately castle march, grim peasant dirge, casino swing, whimsical title. */
+let mv=0,mot=[0,2,4,2];const bump=d=>{mv=cl(mv+d,-1,1)};
+const TH={title:{r:262,sc:[0,2,4,7,9],bt:.2,dn:.6,ty:'triangle',bs:'bounce'},royal:{r:147,sc:[0,2,3,5,7,8,10],bt:.26,dn:.75,ty:'sawtooth',bs:'drum',mt:1},peas:{r:110,sc:[0,1,3,5,7,8,10],bt:.7,dn:.22,ty:'sine',bs:'drone'},cas:{r:196,sc:[0,2,3,5,7,9,10],bt:.22,dn:.6,ty:'triangle',bs:'walk',sw:1},smith:{r:131,sc:[0,2,4,5,7,9,10],bt:.3,dn:.5,ty:'triangle',bs:'anvil'},adv:{r:147,sc:[0,2,3,5,7,9,10],bt:.38,dn:.62,ty:'triangle',bs:'drone'},dun:{r:73,sc:[0,1,3,5,7,8,10],bt:.5,dn:.4,ty:'triangle',bs:'drone'},ass:{r:110,sc:[0,1,4,5,7,8,11],bt:.45,dn:.3,ty:'triangle',bs:'pulse'}};
+const MOT=[[0,2,4,2],[0,4,2,4],[0,0,4,3],[4,2,0,2],[2,4,5,4]];
+const theme=()=>({home:'title',royal:'royal',heir:'royal',peasant:'peas',smith:'smith',gamb:'cas',ass:'ass',adv:S.a&&S.a.d>0?'dun':'adv'}[S.v])||'title';
+function sched(){if(!AC_||!AU.m||AC_.state!='running')return;const th=TH[theme()],m=mv,now=AC_.currentTime;mv*=.992;mf.frequency.setTargetAtTime(cl(2600+m*2200,700,5600),now,.3);
+const SC=m>.35?th.sc.map(d=>[3,8,10].includes(d)?d+1:d):m<-.35?th.sc.map(d=>[4,9,11].includes(d)?d-1:d):th.sc,sh=Math.pow(2,(m>.35?2:m<-.35?-1:0)/12),bt=th.bt*(1-m*.14),rt=th.r*sh,dn=cl(th.dn+m*.25,.1,.95),ty=th.ty,n=SC.length,pf=i=>rt*Math.pow(2,(SC[((i%n)+n)%n]+12*Math.floor(i/n))/12);
+if(mnext<now)mnext=now+.1;
+while(mnext<now+.6){const t=mnext,k=mi%16,sw=th.sw&&mi%2?bt*.35:0,b=th.bs;
+if(b=='drone'&&k==0){tone(rt/2,t,bt*14,'sine',.15,mg);tone(rt*.75,t+bt*8,bt*8,'sine',.09,mg)}
+if(b=='bounce'&&k%4==0)tone(k%8?rt*.75:rt/2,t,bt*2,'triangle',.18,mg);
+if(b=='walk'&&k%2==0)tone(pf(-n+[0,2,4,2,0,3,4,1][k/2]),t,bt*1.8,'sine',.2,mg);
+if(b=='drum'){if(k%4==0)tone(rt/2,t,.3,'sine',.25,mg,40);if(k%4==2)noise(t,.06,.25,2500,mg);if(k==0)tone(rt/2,t,bt*10,'sawtooth',.04,mg)}
+if(b=='anvil'){if(k%4==0)tone(rt/2,t,bt*3,'sine',.18,mg);if(k%4==2){tone(1100,t,.2,'square',.015,mg);noise(t,.03,.15,3500,mg)}}
+if(b=='pulse'&&k%8==0){tone(rt/2,t,.35,'sine',.22,mg,45);tone(rt/2,t+bt*1.2,.3,'sine',.14,mg,45)}
+if(th.sw){if(k%4==2)[0,2,4].forEach(d=>tone(pf(d+(k>>2)),t+sw,bt*1.4,'triangle',.05,mg));if(k%4==0)noise(t,.04,.1,6000,mg)}
+if(th.mt){if(k%8==0)mot=pick(MOT);if(k%2==0){const i=mot[(k>>1)%4];tone(pf(i+7),t,bt*(k%4?1.6:2.4),ty,.07,mg);tone(pf(i+9),t,bt*(k%4?1.6:2.4),ty,.035,mg)}}
+else if(Math.random()<dn){mp=cl(mp+R(-2,2),0,13);tone(pf(mp),t+sw,bt*(th.sw?1.2:2.2),ty,.08,mg);if(m>.5&&Math.random()<.5)tone(pf(mp)*2,t+bt*.5,bt,'sine',.04,mg);if(m<-.5&&Math.random()<.3)tone(pf(mp)*1.0595,t,bt*2,'sine',.02,mg)}
+mi++;mnext+=bt}}
+const SV={royal:()=>S.k,peasant:()=>S.p,smith:()=>S.s,gamb:()=>S.g,adv:()=>S.a,heir:()=>S.h,ass:()=>S.x},MAP={play:'dice',gbj:'card',ghit:'card',gstand:'card',gwheel:'wheel',aatk:'hit',adown:'step',aexp:'step',aret:'step',aflee:'step',sclose:'bell',forge:'hit',strike:'clang',search:'step',ca:'page',cb:'page',home:'page',go:'page',dec:'page'};
+const snap=()=>{const o=(SV[S.v]||(()=>null))();return{v:S.v,c:o&&o.coin,h:o&&o.hp,t:S.w.tr,u:S.w.un}};
+function aud(f,b,n){if(f=='amus'||f=='asnd')return;let s=MAP[f]||'click';if(b.v==n.v&&b.h!=null&&n.h<b.h){s='hurt';bump(-.5)}else if(b.v==n.v&&b.c!=null&&n.c!=b.c){setTimeout(()=>sfx(n.c>b.c?'coin':'drop'),150);bump(n.c>b.c?.5:-.15)}if(n.u-b.u>=4)bump(-.3);else if(b.u-n.u>=4)bump(.3);if(n.t-b.t>=8)bump(.2);else if(b.t-n.t>=8)bump(-.2);sfx(s)}
+document.addEventListener('visibilitychange',()=>{if(AC_)document.hidden?AC_.suspend():AC_.resume()});
+const stop=()=>{if(fg){cancelAnimationFrame(fg.raf);fg=null}};
+const H={home(){stop();S.v='home'},go(v){S.v=v;if(v=='royal'&&!S.k)newK();if(v=='peasant'&&!S.p)newP();if(v=='smith'&&!S.s)newS();if(v=='gamb'&&!S.g)newG();if(v=='ass'&&!S.x)newX()},nk(){newK()},np(){newP()},ns(){newS()},ng(){newG()},ca(){choose(0)},cb(){choose(1)},dec(i){dec(+i)},
+reset(){if(!rc){rc=1;return}stop();S=fresh();rc=0}};
+Object.assign(H,{search:PA.search,beg:PA.beg,work:PA.work,rest:PA.rest,ret:PA.ret,forge:SA.forge,strike:SA.strike,up:SA.up,wait:SA.wait,deliver:SA.deliver,restock:GA.restock,job:GA.job,play:GA.play});
+H.eat=PA.eat;Object.assign(H,{nh(g){S.h=newH(g)},nh0(){S.h=null},hp:hpur,hac,hst:hstudy,hinv,hwed,haud,htr,na(i){newA(+i)},na0(){S.a=null},adown,aexp,aret,asell,abuy,arest,apot,aatk:afight,aflee,ashop(){S.a.sh=1},ashop0(){S.a.sh=0},abw,shelf:SA.shelf,unshelf:SA.unshelf,shelfall:SA.shelfall,sclose,gbj:GA.bj,ghit:GA.hit,gstand:GA.stand,gwheel:GA.wheel,gloan:GA.loan,grep:GA.rep,gpd:GA.pd,...XA,nx(){newX()},amus(){AU.m^=1;saveAU();if(mg)mg.gain.value=AU.m?.22:0},asnd(){AU.s^=1;saveAU();if(sg)sg.gain.value=AU.s?.5:0},ploot(){const p=S.p;if(!S.w.cp)return;S.w.cp=0;p.inv.push({n:'Gambler’s loaded dice',v:25,ld:1});p.out='Among the gambler’s bruised remains you find a pair of loaded dice. Someone will pay for these.';L('🧺',`${p.name} found a dead gambler in the alley.`)}});H.sell=a=>S.v=='smith'?SA.sell(a):PA.sell();H.buy=a=>S.v=='smith'?SA.buy():GA.buy(a);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const[f,arg]=a.dataset.a.split(':');if(f!='reset')rc=0;actx();const b=snap();if(H[f])H[f](arg);aud(f,b,snap());save();render()});
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&fg){e.preventDefault();actx();sfx('clang');strike()}});
+document.addEventListener('keyup',e=>{if(e.code=='Space'&&fg)e.preventDefault()});
+render();
+</script></body></html>
