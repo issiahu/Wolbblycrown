@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14202e">
+  <title>Tales of the Wobbly Crown</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#14202e;color:#f1e7c8;font:16px/1.5 Georgia,serif}header{padding:10px 16px;background:#1d2f45;border-bottom:1px solid #d9a93b}header h1{font-size:20px;margin:0}#status{padding:12px 16px;margin:0;color:#f1e7c8}#game{display:block;width:100%;height:calc(100vh - 60px);min-height:600px;border:0;background:#e4e0d3}#retry{margin:0 16px 16px;padding:10px 16px;font:inherit;background:#d9a93b;color:#14202e;border:0;border-radius:4px}[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <header><h1>Tales of the Wobbly Crown</h1></header>
+  <p id="status" role="status" aria-live="polite">Loading the game…</p>
+  <iframe id="game" title="Tales of the Wobbly Crown game" hidden></iframe>
+  <button id="retry" hidden>Try loading again</button>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+  (()=>{
+    const status=document.getElementById('status'),frame=document.getElementById('game'),retry=document.getElementById('retry');
+    const archive='https://raw.githubusercontent.com/issiahu/Wolbblycrown/main/Tales-of-the-Wobbly-Crown-Netlify-Upload%20(1).zip';
+    async function load(){
+      retry.hidden=true;frame.hidden=true;status.hidden=false;status.textContent='Loading the game…';
+      try{
+        if(!window.JSZip)throw new Error('The ZIP reader did not load. Check your internet connection and try again.');
+        const response=await fetch(archive,{cache:'no-store'});
+        if(!response.ok)throw new Error('Could not download the uploaded game (HTTP '+response.status+').');
+        const zip=await JSZip.loadAsync(await response.arrayBuffer());
+        const file=zip.file('wobbly_crown_site/index.html')||zip.file(/(^|\/)index\.html$/)[0];
+        if(!file)throw new Error('The uploaded ZIP does not contain an index.html game page.');
+        const html=await file.async('string');
+        if(!html.includes('<script')||!html.includes('</html>'))throw new Error('The game file appears incomplete.');
+        frame.srcdoc=html;frame.hidden=false;status.hidden=true;
+      }catch(error){status.textContent='The game could not load: '+(error&&error.message?error.message:String(error));retry.hidden=false;}
+    }
+    retry.addEventListener('click',load);load();
+  })();
+  </script>
+</body>
+</html>
