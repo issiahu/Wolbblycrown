@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172033">
+  <meta name="description" content="A new game is in the works. Check back soon!">
+  <title>New Game — Coming Soon</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101725;
+      color: #f5f2e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 30%, #283955 0, #101725 68%);
+    }
+    main { width: min(100%, 48rem); text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: .4rem .8rem;
+      border: 1px solid #7586a2;
+      border-radius: 999px;
+      color: #d7e3f6;
+      font-size: .85rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 1.25rem 0 .5rem; font-size: clamp(2.5rem, 8vw, 5rem); line-height: 1.05; }
+    p { margin: 0 auto; max-width: 36rem; color: #c3ccda; font-size: clamp(1rem, 3vw, 1.2rem); }
+    .note { margin-top: 2rem; color: #929fb3; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="badge">In development</span>
+    <h1>New Game</h1>
+    <p>A new adventure is on its way. Check back soon to play!</p>
+    <p class="note">This page is ready for the game's HTML file.</p>
+  </main>
+</body>
+</html>
