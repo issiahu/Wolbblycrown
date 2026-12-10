@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>SNES Player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #f8fafc;
+      background: #111827;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(1rem, 4vw, 3rem);
+      background:
+        radial-gradient(ellipse at 50% 0, #26354d 0, transparent 55%),
+        #111827;
+    }
+
+    main {
+      width: min(100%, 960px);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.4rem;
+      color: #a5b4fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .intro {
+      max-width: 42rem;
+      margin: 0.9rem 0 1.75rem;
+      color: #cbd5e1;
+    }
+
+    .panel {
+      display: grid;
+      gap: 1rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid #475569;
+      border-radius: 1rem;
+      background: #1e293bcc;
+      box-shadow: 0 1rem 3rem #02061755;
+    }
+
+    label {
+      font-weight: 650;
+    }
+
+    input,
+    button {
+      min-height: 2.8rem;
+      font: inherit;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 0.55rem;
+      border: 1px solid #64748b;
+      border-radius: 0.55rem;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    input::file-selector-button {
+      margin-right: 0.75rem;
+      padding: 0.45rem 0.75rem;
+      border: 0;
+      border-radius: 0.35rem;
+      background: #334155;
+      color: #f8fafc;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button {
+      justify-self: start;
+      padding: 0.55rem 1rem;
+      border: 0;
+      border-radius: 0.55rem;
+      background: #a5b4fc;
+      color: #111827;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 3px;
+    }
+
+    #status {
+      min-height: 1.5em;
+      margin: 0;
+      color: #cbd5e1;
+    }
+
+    #stage {
+      position: relative;
+      display: none;
+      width: 100%;
+      height: min(70vh, 720px);
+      min-height: 320px;
+      margin-top: 1.25rem;
+      overflow: hidden;
+      border: 2px solid #475569;
+      border-radius: 0.75rem;
+      background: #020617;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      padding: 1.5rem;
+      background: #111827ed;
+      color: #f8fafc;
+      text-align: center;
+      white-space: pre-wrap;
+      pointer-events: none;
+    }
+
+    #loading[hidden] {
+      display: none;
+    }
+
+    .note {
+      margin-top: 1rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 1.25rem 1rem;
+      }
+
+      #stage {
+        min-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Browser arcade</p>
+    <h1>SNES Player</h1>
+    <p class="intro">Choose a game file from your device and play it in your browser. Your ROM stays on your device.</p>
+
+    <section class="panel" aria-label="Choose a game">
+      <label for="rom">Select an SNES ROM (.sfc, .smc, .swc, or .zip)</label>
+      <input id="rom" type="file" accept=".sfc,.smc,.swc,.zip">
+      <button id="start" type="button" disabled>Start game</button>
+      <p id="status" role="status" aria-live="polite">Choose a ROM to begin. It is not uploaded.</p>
+    </section>
+
+    <div id="stage" aria-label="Game display">
+      <div id="game"></div>
+      <div id="loading" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <p class="note">The player loads the Snes9x browser core from EmulatorJS, so an internet connection is required. No games are included. Only use ROMs you are authorized to play.</p>
+  </main>
+
+  <script>
+    const romInput = document.getElementById("rom");
+    const startButton = document.getElementById("start");
+    const status = document.getElementById("status");
+    const stage = document.getElementById("stage");
+    const loading = document.getElementById("loading");
+    let romUrl;
+
+    function showLoading(message) {
+      loading.textContent = message;
+      loading.hidden = false;
+    }
+
+    function showError(message) {
+      showLoading(message);
+      status.textContent = "The emulator could not start. Check the message in the game area, then refresh and try again.";
+    }
+
+    romInput.addEventListener("change", () => {
+      startButton.disabled = !romInput.files || romInput.files.length === 0;
+      status.textContent = startButton.disabled
+        ? "Choose an SNES ROM to begin."
+        : `${romInput.files[0].name} is ready. The file stays in your browser.`;
+    });
+
+    window.addEventListener("error", (event) => {
+      if (stage.style.display === "block") {
+        showError(`Browser error: ${event.message || event.target?.src || "Unknown browser error"}`);
+      }
+    }, true);
+
+    window.addEventListener("unhandledrejection", (event) => {
+      if (stage.style.display === "block") {
+        showError(`Emulator error: ${String(event.reason)}`);
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (romUrl) URL.revokeObjectURL(romUrl);
+    });
+
+    startButton.addEventListener("click", () => {
+      const rom = romInput.files && romInput.files[0];
+      if (!rom) {
+        status.textContent = "Choose a ROM before starting.";
+        return;
+      }
+
+      startButton.disabled = true;
+      romInput.disabled = true;
+      stage.style.display = "block";
+      showLoading("Loading the Snes9x browser core…");
+
+      window.EJS_player = "#game";
+      window.EJS_core = "snes";
+      window.EJS_gameName = rom.name.replace(/\.[^.]+$/, "");
+      romUrl = URL.createObjectURL(rom);
+      window.EJS_gameUrl = romUrl;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_startOnLoaded = true;
+      window.EJS_threads = false;
+      window.EJS_disableAutoLang = false;
+      window.EJS_ready = () => showLoading("Emulator ready. Loading the game…");
+      window.EJS_onGameStart = () => {
+        loading.hidden = true;
+        status.textContent = "Game started. Click the display to focus controls.";
+      };
+
+      const loader = document.createElement("script");
+      loader.src = `${window.EJS_pathtodata}loader.js`;
+      loader.onerror = () => showError("Could not load EmulatorJS. Check your internet connection or content blocker.");
+      document.body.append(loader);
+    });
+  </script>
+</body>
+</html>
